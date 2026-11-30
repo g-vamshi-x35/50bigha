@@ -1,55 +1,54 @@
-"use client";
-
-import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { BedDouble, MapPin } from "lucide-react";
-import { Property } from "@/types";
-import { purposeLabels } from "@/data/properties";
+import { Bath, BedDouble, MapPin, Ruler } from "lucide-react";
+import { formatPrice, PURPOSE_LABELS, uploadUrl } from "@/lib/constants";
+import type { Property } from "@/types";
 
-export default function PropertyCard({ property, index = 0 }: { property: Property; index?: number }) {
+export default function PropertyCard({ property }: { property: Property }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-10%" }}
-      transition={{ duration: 0.6, delay: (index % 6) * 0.06, ease: [0.16, 1, 0.3, 1] }}
+    <Link
+      href={`/properties/${property.id}`}
+      className="card group block overflow-hidden transition-transform duration-200 hover:-translate-y-1"
     >
-      <Link
-        href={`/properties/${property.id}`}
-        data-cursor="View"
-        className="group block overflow-hidden rounded-[1.5rem] border border-ivory/10 bg-surface transition-colors duration-300 hover:border-gold/40"
-      >
-        <div className="relative aspect-[4/3] overflow-hidden">
-          <Image
-            src={property.image}
-            alt={property.title}
-            fill
-            sizes="(min-width: 1024px) 30vw, 90vw"
-            className="object-cover transition-transform duration-700 group-hover:scale-105"
-          />
-          <span className="absolute left-4 top-4 rounded-full bg-ink/70 px-3 py-1 font-body text-[10px] uppercase tracking-[0.15em] text-gold backdrop-blur">
-            {purposeLabels[property.purpose]}
+      <div className="relative aspect-[4/3] overflow-hidden bg-line">
+        {/* eslint-disable-next-line @next/next/no-img-element -- owner-uploaded photo served by our API */}
+        <img
+          src={uploadUrl(property.images[0])}
+          alt={property.title}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        <span className="absolute left-3 top-3 rounded-md bg-ink/85 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-gold">
+          {PURPOSE_LABELS[property.purpose]}
+        </span>
+        <span className="absolute right-3 top-3 rounded-md bg-white/90 px-2.5 py-1 text-[11px] font-medium text-slate">
+          {property.category}
+        </span>
+      </div>
+      <div className="p-5">
+        <p className="text-xl font-bold text-ink">{formatPrice(property.price, property.purpose)}</p>
+        <h3 className="mt-1 line-clamp-1 font-body text-base font-medium text-slate">{property.title}</h3>
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
+          <MapPin size={14} className="shrink-0 text-gold" />
+          <span className="line-clamp-1">
+            {property.locality}, {property.city}
           </span>
+        </p>
+        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 text-xs text-muted">
+          <span className="flex items-center gap-1">
+            <Ruler size={13} /> {property.areaSqft.toLocaleString("en-IN")} sqft
+          </span>
+          {property.bedrooms ? (
+            <span className="flex items-center gap-1">
+              <BedDouble size={13} /> {property.bedrooms} Bed
+            </span>
+          ) : null}
+          {property.bathrooms ? (
+            <span className="flex items-center gap-1">
+              <Bath size={13} /> {property.bathrooms} Bath
+            </span>
+          ) : null}
         </div>
-        <div className="p-6">
-          <div className="flex items-center gap-1.5 font-body text-xs text-ivory/45">
-            <MapPin size={12} className="text-gold" />
-            {property.location}
-          </div>
-          <h3 className="mt-2 font-display text-xl text-ivory">{property.title}</h3>
-          <div className="mt-4 flex items-center justify-between border-t border-ivory/10 pt-4">
-            <span className="font-display text-lg text-gold">{property.price}</span>
-            {property.bedrooms ? (
-              <span className="flex items-center gap-1.5 font-body text-xs text-ivory/50">
-                <BedDouble size={13} /> {property.bedrooms} BHK
-              </span>
-            ) : (
-              <span className="font-body text-xs text-ivory/50">{property.area}</span>
-            )}
-          </div>
-        </div>
-      </Link>
-    </motion.div>
+      </div>
+    </Link>
   );
 }

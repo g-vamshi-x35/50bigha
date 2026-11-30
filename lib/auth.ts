@@ -1,0 +1,113 @@
+import "server-only";
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from "crypto";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { newId, now, readDb, updateDb } from "./db";
+import type { PublicUser, Role, User } from "@/types";
+
+export const SESSION_COOKIE = "fb_session";
+const SESSION_DAYS = 30;
+
+export function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const hash = scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${hash}`;
+}
+
+export function verifyPassword(password: string, stored: string): boolean {
+  const [salt, hash] = stored.split(":");
+  if (!salt || !hash) return false;
+  const expected = Buffer.from(hash, "hex");
+  const actual = scryptSync(password, salt, 64);
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
+const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+
+export function toPublicUser(user: User): PublicUser {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { passwordHash, ...rest } = user;
+  return rest;
+}
+
+/** Creates a session for the user and sets the session cookie. Route Handlers only. */
+export async function startSession(userId: string) {
+  const token = randomBytes(32).toString("hex");
+  const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+  await updateDb((db) => {
+    const t = Date.now();
+    db.sessions = db.sessions.filter((s) => new Date(s.expiresAt).getTime() > t);
+    db.sessions.push({ tokenHash: hashToken(token), userId, expiresAt: expires.toISOString() });
+  });
+  const store = await cookies();
+  store.set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    expires,
+  });
+}
+
+export async function endSession() {
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+  if (token) {
+    const tokenHash = hashToken(token);
+    await updateDb((db) => {
+      db.sessions = db.sessions.filter((s) => s.tokenHash !== tokenHash);
+    });
+  }
+  store.delete(SESSION_COOKIE);
+}
+
+export async function getCurrentUser(): Promise<PublicUser | null> {
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  const db = await readDb();
+  const tokenHash = hashToken(token);
+  const session = db.sessions.find((s) => s.tokenHash === tokenHash);
+  if (!session || new Date(session.expiresAt).getTime() < Date.now()) return null;
+  const user = db.users.find((u) => u.id === session.userId);
+  return user ? toPublicUser(user) : null;
+}
+
+/** For pages: sends visitors to the login page, and users with the wrong role to their dashboard. */
+export async function requireUser(roles?: Role[]): Promise<PublicUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  if (roles && !roles.includes(user.role)) redirect("/dashboard");
+  return user;
+}
+
+/**
+ * Makes sure the admin account named in ADMIN_EMAIL / ADMIN_PASSWORD exists.
+ * Admins can't sign up through the website — this is the only way to create one.
+ */
+export async function ensureAdmin() {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password) return;
+  const db = await readDb();
+  if (db.users.some((u) => u.email === email && u.role === "admin")) return;
+  await updateDb((d) => {
+    const existing = d.users.find((u) => u.email === email);
+    if (existing) {
+      // Take over the account and sign out anyone who was using it before it became admin.
+      existing.role = "admin";
+      existing.passwordHash = hashPassword(password);
+      d.sessions = d.sessions.filter((s) => s.userId !== existing.id);
+      return;
+    }
+    d.users.push({
+      id: newId(),
+      name: "Admin",
+      email,
+      phone: "",
+      role: "admin",
+      passwordHash: hashPassword(password),
+      createdAt: now(),
+    });
+  });
+}

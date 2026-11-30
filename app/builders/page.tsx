@@ -1,32 +1,72 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { BadgeCheck, Building2, MapPin } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
+import EmptyState from "@/components/EmptyState";
+import BuilderLogo from "@/components/BuilderLogo";
+import { getPublicBuilders } from "@/lib/queries";
+import { uploadUrl } from "@/lib/constants";
 
-import { Building } from "lucide-react";
-import EyebrowBadge from "@/components/EyebrowBadge";
-import WordReveal from "@/components/WordReveal";
-import BuilderCard from "@/components/BuilderCard";
-import { builders } from "@/data/builders";
+export const metadata: Metadata = { title: "Builders" };
 
-export default function BuildersPage() {
+export default async function BuildersPage() {
+  const builders = await getPublicBuilders();
+
   return (
-    <div className="pb-28 pt-40 sm:pt-44">
-      <div className="mx-auto max-w-6xl px-6">
-        <EyebrowBadge label="Verified builders" icon={Building} />
-        <WordReveal
-          as="h1"
-          text="Builders delivering across India"
-          className="mt-6 font-display text-4xl leading-[1.05] text-ivory sm:text-6xl"
-        />
-        <p className="mt-5 max-w-xl font-body text-base text-ivory/60">
-          Every builder profile is checked against company registration and delivery history
-          before it carries the verified badge.
-        </p>
-
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {builders.map((builder, i) => (
-            <BuilderCard key={builder.id} builder={builder} index={i} />
-          ))}
-        </div>
-      </div>
-    </div>
+    <>
+      <PageHeader
+        eyebrow="Builders"
+        title="Builders and developers"
+        text="See each builder's experience and completed projects, then contact them directly."
+      />
+      <section className="page py-10 sm:py-14">
+        {builders.length === 0 ? (
+          <EmptyState
+            icon={Building2}
+            title="No builders yet"
+            text="Builder companies will appear here with their experience and project photos once they set up their profile."
+            action={{ label: "Join as a builder", href: "/signup?role=builder" }}
+          />
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2">
+            {builders.map(({ profile, projects }) => (
+              <Link
+                key={profile.userId}
+                href={`/builders/${profile.userId}`}
+                className="card group block overflow-hidden transition-colors hover:border-gold"
+              >
+                {projects[0] && (
+                  <div className="aspect-[16/7] overflow-hidden bg-line">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- builder-uploaded project photo */}
+                    <img
+                      src={uploadUrl(projects[0].images[0])}
+                      alt={projects[0].title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                )}
+                <div className="flex items-start gap-4 p-5">
+                  <BuilderLogo logo={profile.logo} />
+                  <div className="min-w-0">
+                    <h2 className="flex items-center gap-1.5 text-2xl text-ink">
+                      {profile.companyName}
+                      {profile.verified && <BadgeCheck size={18} className="text-gold" aria-label="Verified" />}
+                    </h2>
+                    <p className="mt-0.5 flex items-center gap-1 text-sm text-muted">
+                      <MapPin size={13} className="text-gold" /> {profile.city}
+                    </p>
+                    <p className="mt-2 line-clamp-2 text-sm text-slate">{profile.about}</p>
+                    <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-gold-dark">
+                      {profile.experienceYears} yrs experience · {projects.length} project{projects.length === 1 ? "" : "s"}
+                    </p>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+    </>
   );
 }

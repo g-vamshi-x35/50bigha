@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 50 Bigha Real Estate
 
-## Getting Started
+Find • Build • Rent • Invest — a real estate website for Raipur where owners, sellers and
+builders add real listings with photos, an admin approves them, and buyers browse, save and
+enquire.
 
-First, run the development server:
+## Run it locally
 
 ```bash
+npm install
+cp .env.example .env.local   # then set your own admin email + password
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The site starts empty — there is no dummy data. Listings, builder profiles and projects appear
+as real accounts add them and the admin approves them.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Accounts
 
-## Learn More
+| Account | What it can do |
+| --- | --- |
+| **Buyer** | Save properties, send enquiries, see saved properties and sent enquiries in the dashboard |
+| **Owner** / **Seller** | Add properties for sale or rent with up to 10 photos, edit, mark sold/rented, delete, read enquiries |
+| **Builder** | Company profile (experience, city, logo), add projects with photos, read enquiries |
+| **Admin** | Approve / reject listings and projects, verify builders, remove fake listings, read contact messages and newsletter sign-ups |
 
-To learn more about Next.js, take a look at the following resources:
+Anyone can sign up as Buyer, Owner, Seller or Builder at `/signup`.
+The **admin** account can't be created by signing up: it comes from `ADMIN_EMAIL` and
+`ADMIN_PASSWORD` in `.env.local` and is created the first time you sign in with them at `/login`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+New and edited listings/projects stay hidden ("Waiting for review") until the admin approves them.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Where data is stored
 
-## Deploy on Vercel
+Everything is saved on the server's disk in `.data/` (git-ignored):
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `.data/db.json` — accounts, listings, builder profiles, projects, enquiries, saved properties
+- `.data/uploads/` — uploaded photos (JPG, PNG, WebP; max 5 MB each)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This keeps the site simple to run on one server or VPS (`npm run build && npm start`).
+Back up the `.data/` folder. Serverless hosts such as Vercel don't keep files on disk between
+requests, so to deploy there, move `lib/db.ts` and `lib/uploads.ts` to a hosted database and
+file storage first.
+
+## Project layout
+
+- `app/` — pages and API routes (`app/api/*`)
+- `app/dashboard/` — dashboards for each account type
+- `components/` — UI pieces; `components/dashboard/` — dashboard forms and lists
+- `lib/` — database, auth, uploads, validation, shared constants
+- `plan/` — brand guide and business plan

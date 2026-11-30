@@ -1,12 +1,16 @@
-import PropertyListing from "@/components/PropertyListing";
+import type { Metadata } from "next";
+import PropertyResults, { type SearchParams } from "@/components/PropertyResults";
 
-export default function PropertiesPage() {
+export const metadata: Metadata = { title: "All properties" };
+
+export default function PropertiesPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <PropertyListing
-      initialPurpose="all"
+    <PropertyResults
+      searchParams={searchParams}
+      action="/properties"
       eyebrow="All listings"
-      heading="Properties across India"
-      intro="Filter by purpose and category to find verified houses, apartments, plots, and land currently listed on 50 Bigha."
+      title="Properties in Raipur"
+      text="Homes, plots, land and commercial spaces — every listing checked by our team before it goes live."
     />
   );
 }

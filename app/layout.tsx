@@ -1,53 +1,39 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
-import SmoothScrollProvider from "@/components/SmoothScrollProvider";
-import CustomCursor from "@/components/CustomCursor";
-import Preloader from "@/components/Preloader";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import PageTransition from "@/components/PageTransition";
+import { getCurrentUser } from "@/lib/auth";
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin"],
-  weight: "variable",
-  style: ["normal", "italic"],
-  axes: ["opsz", "SOFT", "WONK"],
+  weight: ["500", "600", "700"],
 });
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "50 Bigha Real Estate | Find, Build, Rent, Invest",
+  title: {
+    default: "50 Bigha Real Estate | Find • Build • Rent • Invest",
+    template: "%s | 50 Bigha Real Estate",
+  },
   description:
-    "50 Bigha is India's trusted real estate marketplace — buy, sell, rent, and invest in verified land, residential, and commercial properties.",
+    "Buy, sell and rent verified homes, plots and land in Raipur, Chhattisgarh. Owners list for free; every listing is checked before it goes live.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const user = await getCurrentUser();
+
   return (
-    <html
-      lang="en"
-      className={`${fraunces.variable} ${inter.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-ink text-ivory">
-        <Preloader />
-        <CustomCursor />
-        <SmoothScrollProvider>
-          <Navbar />
-          <main className="flex-1">
-            <PageTransition>{children}</PageTransition>
-          </main>
-          <Footer />
-        </SmoothScrollProvider>
+    <html lang="en" className={`${cormorant.variable} ${inter.variable} antialiased`}>
+      <body className="flex min-h-screen flex-col">
+        <Navbar user={user ? { name: user.name, role: user.role } : null} />
+        <main className="flex-1">{children}</main>
+        <Footer />
       </body>
     </html>
   );

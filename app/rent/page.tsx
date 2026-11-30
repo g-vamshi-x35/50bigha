@@ -1,14 +1,17 @@
-import PropertyListing, { RESIDENTIAL_FIRST } from "@/components/PropertyListing";
+import type { Metadata } from "next";
+import PropertyResults, { type SearchParams } from "@/components/PropertyResults";
 
-export default function RentPage() {
+export const metadata: Metadata = { title: "Rent property" };
+
+export default function RentPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <PropertyListing
-      initialPurpose="rent"
-      lockPurpose
-      categoryOrder={RESIDENTIAL_FIRST}
+    <PropertyResults
+      searchParams={searchParams}
+      fixedPurpose="rent"
+      action="/rent"
       eyebrow="Rent"
-      heading="Homes and spaces to rent, verified"
-      intro="Houses, apartments, PG & rooms, and commercial spaces available for rent — every owner and listing checked before it's live."
+      title="Property for rent"
+      text="Rooms, PG, family homes and commercial spaces for rent — every owner and listing checked."
     />
   );
 }

@@ -1,25 +1,26 @@
 import Image from "next/image";
 import Link from "next/link";
-import { InstagramIcon, LinkedinIcon, XIcon } from "./SocialIcons";
+import { Mail, MapPin, Phone } from "lucide-react";
 import NewsletterForm from "./NewsletterForm";
+import { BUSINESS } from "@/lib/constants";
 
 const columns = [
   {
-    title: "Navigation",
+    title: "Property",
     links: [
       { label: "Buy", href: "/buy" },
       { label: "Rent", href: "/rent" },
-      { label: "Sell", href: "/sell" },
+      { label: "Land", href: "/properties?category=land" },
       { label: "All properties", href: "/properties" },
     ],
   },
   {
-    title: "Discover",
+    title: "For you",
     links: [
+      { label: "List your property", href: "/sell" },
       { label: "Builders", href: "/builders" },
-      { label: "Engineers", href: "/engineers" },
-      { label: "Projects", href: "/projects" },
-      { label: "Blog", href: "/blog" },
+      { label: "Create account", href: "/signup" },
+      { label: "Sign in", href: "/login" },
     ],
   },
   {
@@ -30,82 +31,67 @@ const columns = [
       { label: "Contact", href: "/contact" },
     ],
   },
-  {
-    title: "Legal",
-    links: [
-      { label: "Privacy policy", href: "/contact" },
-      { label: "Terms of use", href: "/contact" },
-    ],
-  },
 ];
 
 export default function Footer() {
   return (
-    <footer className="relative border-t border-ivory/10 bg-ink pt-20">
-      <div className="grain" />
-      <div className="relative mx-auto max-w-6xl px-6">
-        <div className="grid gap-14 pb-16 lg:grid-cols-[1.1fr_2.2fr]">
-          <div>
-            <Link href="/" className="flex items-center gap-2.5">
-              <span className="relative h-9 w-9 overflow-hidden rounded-full ring-1 ring-gold/40">
-                <Image src="/brand/icon.png" alt="" fill sizes="36px" className="object-cover" />
-              </span>
-              <span className="font-display text-xl text-ivory">50 Bigha</span>
-            </Link>
-            <p className="mt-5 max-w-xs font-body text-sm leading-relaxed text-ivory/50">
-              India&apos;s trusted real estate marketplace — find, build, rent, and invest, all in
-              one verified platform.
-            </p>
-            <div className="mt-8">
-              <p className="mb-3 font-body text-[11px] uppercase tracking-[0.25em] text-ivory/40">
-                Stay updated
-              </p>
-              <NewsletterForm />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-            {columns.map((col) => (
-              <div key={col.title}>
-                <p className="mb-4 font-body text-[11px] uppercase tracking-[0.25em] text-gold">
-                  {col.title}
-                </p>
-                <ul className="space-y-3">
-                  {col.links.map((link) => (
-                    <li key={link.label}>
-                      <Link
-                        href={link.href}
-                        data-cursor="Go"
-                        className="font-body text-sm text-ivory/60 transition-colors hover:text-ivory"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-ivory/10 py-8 sm:flex-row">
-          <p className="font-body text-xs text-ivory/40">
-            © {new Date().getFullYear()} 50 Bigha Real Estate. All rights reserved.
+    <footer className="bg-ink text-white">
+      <div className="page grid gap-12 py-14 lg:grid-cols-[1.2fr_2fr]">
+        <div>
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="relative h-10 w-10 overflow-hidden rounded-full ring-1 ring-gold/50">
+              <Image src="/brand/icon.png" alt="" fill sizes="40px" className="object-cover" />
+            </span>
+            <span className="font-display text-2xl font-semibold tracking-wide">50 BIGHA</span>
+          </Link>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">
+            Find • Build • Rent • Invest. Buy, sell and rent verified property in Raipur from one
+            trusted platform.
           </p>
-          <div className="flex items-center gap-3">
-            {[InstagramIcon, LinkedinIcon, XIcon].map((Icon, i) => (
-              <a
-                key={i}
-                href="#"
-                data-cursor="Follow"
-                aria-label="Social link"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/15 text-ivory/60 transition-colors hover:border-gold hover:text-gold"
-              >
-                <Icon size={15} />
+          <ul className="mt-6 space-y-2.5 text-sm text-white/70">
+            <li>
+              <a href={BUSINESS.phoneHref} className="flex items-center gap-2 hover:text-gold">
+                <Phone size={14} className="text-gold" /> {BUSINESS.phone}
               </a>
-            ))}
+            </li>
+            <li>
+              <a href={`mailto:${BUSINESS.email}`} className="flex items-center gap-2 hover:text-gold">
+                <Mail size={14} className="text-gold" /> {BUSINESS.email}
+              </a>
+            </li>
+            <li>
+              <a href={BUSINESS.mapUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-gold">
+                <MapPin size={14} className="text-gold" /> {BUSINESS.address}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 xl:grid-cols-[1fr_1fr_1fr_1.5fr]">
+          {columns.map((col) => (
+            <div key={col.title}>
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-gold">{col.title}</p>
+              <ul className="space-y-2.5">
+                {col.links.map((l) => (
+                  <li key={l.label}>
+                    <Link href={l.href} className="whitespace-nowrap text-sm text-white/65 transition-colors hover:text-gold">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div className="col-span-2 sm:col-span-3 xl:col-span-1">
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-gold">New listings by email</p>
+            <NewsletterForm />
           </div>
         </div>
+      </div>
+      <div className="border-t border-white/10">
+        <p className="page py-5 text-center text-xs tracking-[0.15em] text-white/45">
+          © {new Date().getFullYear()} 50 BIGHA REAL ESTATE — BUILDING TRUST, CREATING FUTURES.
+        </p>
       </div>
     </footer>
   );

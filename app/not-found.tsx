@@ -1,20 +1,21 @@
-import Button from "@/components/Button";
+import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-[80vh] flex-col items-center justify-center px-6 text-center">
-      <p className="font-body text-xs uppercase tracking-[0.3em] text-gold">Page not found</p>
-      <h1 className="mt-4 font-display text-[22vw] leading-none text-ivory sm:text-[10rem]">
-        404
-      </h1>
-      <p className="mt-4 max-w-sm font-body text-sm text-ivory/55">
-        This page doesn&apos;t exist, or the listing may have been removed.
+    <section className="page py-24 text-center">
+      <p className="eyebrow">404</p>
+      <h1 className="mt-2 text-5xl text-ink">Page not found</h1>
+      <p className="mx-auto mt-3 max-w-md text-muted">
+        This page doesn&apos;t exist, or the listing has been removed.
       </p>
-      <div className="mt-10">
-        <Button href="/" variant="primary" cursorLabel="Home">
-          Back to home
-        </Button>
+      <div className="mt-8 flex justify-center gap-3">
+        <Link href="/" className="btn btn-primary">
+          Go home
+        </Link>
+        <Link href="/properties" className="btn btn-outline">
+          Browse properties
+        </Link>
       </div>
-    </div>
+    </section>
   );
 }

@@ -1,14 +1,17 @@
-import PropertyListing, { LAND_FIRST } from "@/components/PropertyListing";
+import type { Metadata } from "next";
+import PropertyResults, { type SearchParams } from "@/components/PropertyResults";
 
-export default function BuyPage() {
+export const metadata: Metadata = { title: "Buy property" };
+
+export default function BuyPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <PropertyListing
-      initialPurpose="buy"
-      lockPurpose
-      categoryOrder={LAND_FIRST}
+    <PropertyResults
+      searchParams={searchParams}
+      fixedPurpose="sale"
+      action="/buy"
       eyebrow="Buy"
-      heading="Land and property to buy, across India"
-      intro="From plots and farmland to houses and commercial spaces — every listing is site-verified before it goes live."
+      title="Property for sale"
+      text="Houses, apartments, villas, plots and land for sale — listed by owners and sellers, verified by us."
     />
   );
 }

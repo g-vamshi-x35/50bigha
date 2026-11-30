@@ -1,100 +1,182 @@
 @import "tailwindcss";
 
-:root {
-  --color-ink: #0b0f19;
-  --color-navy: #14213d;
+/* 50 Bigha brand palette (from plan/theme.png) */
+@theme {
+  --color-ink: #0b0f19; /* premium black */
+  --color-navy: #14213d; /* royal navy */
   --color-navy-light: #1c2c52;
-  --color-gold: #d4af37;
-  --color-gold-soft: #b8935f;
+  --color-gold: #d4af37; /* luxury gold */
+  --color-gold-dark: #b8962c;
   --color-gold-light: #f6e6a8;
-  --color-ivory: #f8f6f1;
-  --color-white: #ffffff;
-  --color-surface: #12172a;
-  --color-surface-light: #1a2035;
-  --color-silver: #e6e6e6;
-  --color-soft-gray: #f8f8f8;
-  --color-dark-gray: #2f3640;
+  --color-soft: #f8f8f8; /* soft gray */
+  --color-line: #e6e6e6; /* silver */
+  --color-slate: #2f3640; /* dark gray */
+  --color-muted: #5f6672;
 
-  --font-display: var(--font-fraunces), "Times New Roman", serif;
+  --font-display: var(--font-cormorant), "Times New Roman", serif;
   --font-body: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+
+  --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.08);
+  --radius-card: 20px;
 }
 
-@theme inline {
-  --color-ink: var(--color-ink);
-  --color-navy: var(--color-navy);
-  --color-navy-light: var(--color-navy-light);
-  --color-gold: var(--color-gold);
-  --color-gold-soft: var(--color-gold-soft);
-  --color-gold-light: var(--color-gold-light);
-  --color-ivory: var(--color-ivory);
-  --color-surface: var(--color-surface);
-  --color-surface-light: var(--color-surface-light);
-  --color-silver: var(--color-silver);
-  --color-soft-gray: var(--color-soft-gray);
-  --color-dark-gray: var(--color-dark-gray);
+@layer base {
+  html {
+    background: var(--color-ink);
+  }
 
-  --font-display: var(--font-display);
-  --font-body: var(--font-body);
-}
-
-* {
-  scrollbar-color: var(--color-gold-soft) var(--color-ink);
-}
-
-html {
-  background: var(--color-ink);
-}
-
-body {
-  background: var(--color-ink);
-  color: var(--color-ivory);
-  font-family: var(--font-body);
-  overflow-x: hidden;
-  cursor: none;
-}
-
-@media (hover: none), (pointer: coarse) {
   body {
-    cursor: auto;
+    background: var(--color-soft);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    /* Cormorant's default old-style numbers make prices look uneven. */
+    font-variant-numeric: lining-nums;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
   }
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-display);
-}
+@layer components {
+  .page {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 72rem;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .page {
+      padding-inline: 1.5rem;
+    }
+  }
 
-::selection {
-  background: var(--color-gold);
-  color: var(--color-ink);
-}
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-gold-dark);
+  }
 
-a, button {
-  -webkit-tap-highlight-color: transparent;
-}
+  .card {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
 
-:focus-visible {
-  outline: 2px solid var(--color-gold);
-  outline-offset: 3px;
-}
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    padding: 0.75rem 1.4rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-gold-dark);
+    box-shadow: 0 8px 24px -8px rgba(212, 175, 55, 0.6);
+  }
+  .btn-outline {
+    border-color: var(--color-gold);
+    color: var(--color-gold-dark);
+    background: transparent;
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+  .btn-dark {
+    background: var(--color-navy);
+    color: #fff;
+  }
+  .btn-dark:hover:not(:disabled) {
+    background: var(--color-navy-light);
+  }
+  .btn-danger {
+    border-color: #f1c4c4;
+    color: #b42318;
+    background: #fff;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: #fef3f2;
+  }
+  .btn-sm {
+    padding: 0.5rem 0.9rem;
+    font-size: 0.7rem;
+  }
 
-/* Grain / noise overlay used on dark sections */
-.grain {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.05;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+  .label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-slate);
+  }
+  .input {
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-line);
+    background: #fff;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.95rem;
+    color: var(--color-ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input::placeholder {
+    color: #9aa0a8;
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--color-gold);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+  }
 
-.text-balance {
-  text-wrap: balance;
+  .pattern-dark {
+    background-color: var(--color-ink);
+    background-image:
+      radial-gradient(ellipse at 80% 0%, rgba(212, 175, 55, 0.16), transparent 55%),
+      linear-gradient(135deg, var(--color-navy) 0%, var(--color-ink) 70%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+  *,
+  *::before,
+  *::after {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

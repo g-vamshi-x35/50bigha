@@ -1,0 +1,78 @@
+import type { ListingPurpose, ProjectStage, PropertyCategory, Role, SignupRole } from "@/types";
+
+export const CATEGORY_GROUPS: { key: string; label: string; categories: PropertyCategory[] }[] = [
+  {
+    key: "residential",
+    label: "Residential",
+    categories: ["House", "Apartment", "Villa", "Room", "PG", "Plot"],
+  },
+  {
+    key: "land",
+    label: "Land",
+    categories: ["Farm Land", "Agriculture Land", "Industrial Land"],
+  },
+  { key: "commercial", label: "Commercial", categories: ["Commercial"] },
+];
+
+export const CATEGORIES: PropertyCategory[] = CATEGORY_GROUPS.flatMap((g) => g.categories);
+
+/** Categories where bedrooms / bathrooms make sense. */
+export const BUILT_CATEGORIES: PropertyCategory[] = ["House", "Apartment", "Villa", "Room", "PG", "Commercial"];
+
+export const PURPOSE_LABELS: Record<ListingPurpose, string> = {
+  sale: "For sale",
+  rent: "For rent",
+};
+
+export const FACINGS = ["", "North", "South", "East", "West", "North-East", "North-West", "South-East", "South-West"];
+
+export const OWNERSHIP_TYPES = ["", "Freehold", "Leasehold", "Co-operative society", "Power of attorney"];
+
+export const ROLE_LABELS: Record<Role, string> = {
+  buyer: "Buyer",
+  seller: "Seller",
+  owner: "Owner",
+  builder: "Builder",
+  admin: "Admin",
+};
+
+export const SIGNUP_ROLES: { value: SignupRole; label: string; hint: string }[] = [
+  { value: "buyer", label: "Buyer", hint: "Find, save and enquire about properties" },
+  { value: "owner", label: "Owner", hint: "List your own property for sale or rent" },
+  { value: "seller", label: "Seller", hint: "Sell or rent out properties you manage" },
+  { value: "builder", label: "Builder", hint: "Show your company, experience and projects" },
+];
+
+/** Roles that can add property listings. */
+export const LISTER_ROLES: Role[] = ["owner", "seller"];
+
+export const STAGE_LABELS: Record<ProjectStage, string> = {
+  upcoming: "Upcoming",
+  ongoing: "Under construction",
+  completed: "Completed",
+};
+
+export const BUSINESS = {
+  phone: "+91 91831 43409",
+  phoneHref: "tel:+919183143409",
+  email: "bighalandhouse@gmail.com",
+  address: "Shankar Nagar, Raipur, Chhattisgarh",
+  mapUrl: "https://share.google/bEJbO7ba7LimQ0Him",
+};
+
+/** Formats rupees the Indian way: ₹35 Lakh, ₹1.25 Cr, ₹12,000. */
+export function formatPrice(value: number, purpose?: ListingPurpose): string {
+  let text: string;
+  if (value >= 1_00_00_000) text = `₹${trim(value / 1_00_00_000)} Cr`;
+  else if (value >= 1_00_000) text = `₹${trim(value / 1_00_000)} Lakh`;
+  else text = `₹${value.toLocaleString("en-IN")}`;
+  return purpose === "rent" ? `${text} / month` : text;
+}
+
+const trim = (n: number) => String(Number(n.toFixed(2)));
+
+export const uploadUrl = (name: string) => `/api/uploads/${name}`;
+
+export function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
