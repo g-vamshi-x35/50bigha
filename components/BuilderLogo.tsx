@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Building2 } from "lucide-react";
 import { uploadUrl } from "@/lib/constants";
 
@@ -5,13 +6,12 @@ export default function BuilderLogo({ logo, size = 56 }: { logo: string | null; 
   return (
     <span
       style={{ width: size, height: size }}
-      className="flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-navy text-gold"
+      className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-sage-soft text-forest"
     >
       {logo ? (
-        // eslint-disable-next-line @next/next/no-img-element -- builder-uploaded logo
-        <img src={uploadUrl(logo)} alt="" className="h-full w-full object-cover" />
+        <Image src={uploadUrl(logo)} alt="" fill sizes={`${size}px`} className="object-cover" />
       ) : (
-        <Building2 size={size * 0.45} strokeWidth={1.6} />
+        <Building2 size={size * 0.42} strokeWidth={1.5} />
       )}
     </span>
   );

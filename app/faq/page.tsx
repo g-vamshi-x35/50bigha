@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { Plus } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
+import { IMAGES } from "@/lib/images";
 
-export const metadata: Metadata = { title: "FAQ" };
+export const metadata: Metadata = {
+  title: "FAQ",
+  description: "Answers about buying, renting, listing property and builder profiles on 50 Bigha.",
+};
 
 const faqs: { topic: string; items: { q: string; a: string }[] }[] = [
   {
@@ -45,11 +49,11 @@ const faqs: { topic: string; items: { q: string; a: string }[] }[] = [
     ],
   },
   {
-    topic: "Builders",
+    topic: "Builders & services",
     items: [
       {
-        q: "How do builders get a profile page?",
-        a: "Sign up as a Builder, fill in your company profile (experience, city, contact details and logo), then add your projects with photos. Projects appear after our team checks them.",
+        q: "How do builders and service providers get a profile page?",
+        a: "Sign up as Builder / services, fill in your company profile (services, experience, city, contact details and logo), then add your projects with photos. Projects appear after our team checks them.",
       },
       {
         q: "What does the “Verified” badge mean?",
@@ -62,30 +66,41 @@ const faqs: { topic: string; items: { q: string; a: string }[] }[] = [
 export default function FaqPage() {
   return (
     <>
-      <PageHeader eyebrow="Help" title="Frequently asked questions" />
-      <section className="page max-w-3xl py-12">
-        {faqs.map((group) => (
-          <div key={group.topic} className="mb-10">
-            <h2 className="eyebrow">{group.topic}</h2>
-            <div className="card mt-3 divide-y divide-line">
-              {group.items.map((item) => (
-                <details key={item.q} className="group p-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">
-                    {item.q}
-                    <ChevronDown size={18} className="shrink-0 text-gold transition-transform group-open:rotate-180" />
-                  </summary>
-                  <p className="mt-3 text-sm leading-relaxed text-slate">{item.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        ))}
-        <p className="text-sm text-muted">
-          Still have a question?{" "}
-          <Link href="/contact" className="font-medium text-gold-dark underline">
+      <PageHeader
+        eyebrow="Help centre"
+        title="Frequently asked questions"
+        text="Quick answers about buying, renting, listing and builder profiles on 50 Bigha."
+        image={IMAGES.rentalLiving}
+      />
+      <section className="section page grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <p className="eyebrow">FAQ&apos;s</p>
+          <h2 className="mt-3 text-4xl text-ink sm:text-5xl">Still unsure about something?</h2>
+          <p className="mt-4 text-muted">
+            Can&apos;t find your answer here? Our team is happy to help on call, email or WhatsApp.
+          </p>
+          <Link href="/contact" className="btn btn-primary mt-7">
             Contact us
           </Link>
-        </p>
+        </div>
+        <div className="space-y-12">
+          {faqs.map((group) => (
+            <div key={group.topic}>
+              <h3 className="eyebrow">{group.topic}</h3>
+              <div className="mt-4 border-t border-line">
+                {group.items.map((item) => (
+                  <details key={item.q} className="group border-b border-line py-5">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium text-ink [&::-webkit-details-marker]:hidden">
+                      {item.q}
+                      <Plus size={20} className="shrink-0 text-moss transition-transform duration-300 group-open:rotate-45" />
+                    </summary>
+                    <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-slate">{item.a}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
     </>
   );

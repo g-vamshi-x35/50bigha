@@ -1,39 +1,60 @@
-import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Italiana, Manrope } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import RevealObserver from "@/components/RevealObserver";
 import { getCurrentUser } from "@/lib/auth";
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
+const italiana = Italiana({
+  variable: "--font-italiana",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: "400",
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "50 Bigha Real Estate | Find • Build • Rent • Invest",
-    template: "%s | 50 Bigha Real Estate",
+    default: "50 Bigha | Land, Homes, Rentals & Builders in Raipur",
+    template: "%s | 50 Bigha",
   },
   description:
-    "Buy, sell and rent verified homes, plots and land in Raipur, Chhattisgarh. Owners list for free; every listing is checked before it goes live.",
+    "Find land and plots, houses, rentals, PG and trusted builders in Raipur, Chhattisgarh. Every listing is checked by our team before it goes live.",
+  openGraph: {
+    title: "50 Bigha — Land, Homes, Rentals & Builders",
+    description: "Verified land, homes, rentals and builders in Raipur, Chhattisgarh.",
+    type: "website",
+    locale: "en_IN",
+    siteName: "50 Bigha",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#223628",
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const user = await getCurrentUser();
 
   return (
-    <html lang="en" className={`${cormorant.variable} ${inter.variable} antialiased`}>
+    <html lang="en-IN" className={`${italiana.variable} ${manrope.variable}`}>
       <body className="flex min-h-screen flex-col">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold"
+        >
+          Skip to content
+        </a>
         <Navbar user={user ? { name: user.name, role: user.role } : null} />
-        <main className="flex-1">{children}</main>
+        <main id="main" className="flex-1">
+          {children}
+        </main>
         <Footer />
+        <RevealObserver />
       </body>
     </html>
   );

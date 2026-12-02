@@ -6,21 +6,20 @@ import { BUSINESS } from "@/lib/constants";
 
 const columns = [
   {
-    title: "Property",
+    title: "Explore",
     links: [
-      { label: "Buy", href: "/buy" },
-      { label: "Rent", href: "/rent" },
-      { label: "Land", href: "/properties?category=land" },
+      { label: "Land & plots", href: "/land" },
+      { label: "Houses for sale", href: "/buy" },
+      { label: "Rentals & PG", href: "/rent" },
       { label: "All properties", href: "/properties" },
     ],
   },
   {
-    title: "For you",
+    title: "Services",
     links: [
+      { label: "Builders & services", href: "/builders" },
       { label: "List your property", href: "/sell" },
-      { label: "Builders", href: "/builders" },
-      { label: "Create account", href: "/signup" },
-      { label: "Sign in", href: "/login" },
+      { label: "Join as a builder", href: "/signup?role=builder" },
     ],
   },
   {
@@ -29,69 +28,76 @@ const columns = [
       { label: "About us", href: "/about" },
       { label: "FAQ", href: "/faq" },
       { label: "Contact", href: "/contact" },
+      { label: "Sign in", href: "/login" },
     ],
   },
 ];
 
 export default function Footer() {
   return (
-    <footer className="bg-ink text-white">
-      <div className="page grid gap-12 py-14 lg:grid-cols-[1.2fr_2fr]">
+    <footer className="border-t border-line bg-cream text-ink">
+      <div className="page grid gap-14 py-16 lg:grid-cols-[1fr_1.6fr] lg:gap-20 lg:py-20">
         <div>
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="relative h-10 w-10 overflow-hidden rounded-full ring-1 ring-gold/50">
-              <Image src="/brand/icon.png" alt="" fill sizes="40px" className="object-cover" />
+          <Link href="/" className="flex items-center gap-3" aria-label="50 Bigha home">
+            <span className="relative h-11 w-11 overflow-hidden rounded-full">
+              <Image src="/brand/icon.png" alt="" fill sizes="44px" className="object-cover" />
             </span>
-            <span className="font-display text-2xl font-semibold tracking-wide">50 BIGHA</span>
+            <span className="text-xl font-bold tracking-[0.18em]">50 BIGHA</span>
           </Link>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">
-            Find • Build • Rent • Invest. Buy, sell and rent verified property in Raipur from one
-            trusted platform.
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
+            Land, homes, rentals and trusted builders in Raipur — every listing checked by our team
+            before it goes live.
           </p>
-          <ul className="mt-6 space-y-2.5 text-sm text-white/70">
+          <ul className="mt-7 space-y-3 text-sm text-slate">
             <li>
-              <a href={BUSINESS.phoneHref} className="flex items-center gap-2 hover:text-gold">
-                <Phone size={14} className="text-gold" /> {BUSINESS.phone}
+              <a href={BUSINESS.phoneHref} className="inline-flex items-center gap-2.5 hover:text-forest">
+                <Phone size={15} className="shrink-0 text-moss" /> {BUSINESS.phone}
               </a>
             </li>
             <li>
-              <a href={`mailto:${BUSINESS.email}`} className="flex items-center gap-2 hover:text-gold">
-                <Mail size={14} className="text-gold" /> {BUSINESS.email}
+              <a href={`mailto:${BUSINESS.email}`} className="inline-flex items-center gap-2.5 hover:text-forest">
+                <Mail size={15} className="shrink-0 text-moss" /> {BUSINESS.email}
               </a>
             </li>
             <li>
-              <a href={BUSINESS.mapUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-gold">
-                <MapPin size={14} className="text-gold" /> {BUSINESS.address}
+              <a href={BUSINESS.mapUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 hover:text-forest">
+                <MapPin size={15} className="shrink-0 text-moss" /> {BUSINESS.address}
               </a>
             </li>
           </ul>
         </div>
 
-        <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 xl:grid-cols-[1fr_1fr_1fr_1.5fr]">
-          {columns.map((col) => (
-            <div key={col.title}>
-              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-gold">{col.title}</p>
-              <ul className="space-y-2.5">
-                {col.links.map((l) => (
-                  <li key={l.label}>
-                    <Link href={l.href} className="whitespace-nowrap text-sm text-white/65 transition-colors hover:text-gold">
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+        <div>
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+            {columns.map((col) => (
+              <div key={col.title}>
+                <p className="text-sm font-semibold">{col.title}</p>
+                <ul className="mt-4 space-y-3">
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      <Link href={l.href} className="text-sm text-muted transition-colors hover:text-forest">
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="mt-12 flex flex-col gap-4 border-t border-line pt-8 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="text-sm font-semibold">New listings in your inbox</p>
+              <p className="mt-1 text-xs text-muted">One short email when new verified properties go live.</p>
             </div>
-          ))}
-          <div className="col-span-2 sm:col-span-3 xl:col-span-1">
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-gold">New listings by email</p>
-            <NewsletterForm />
+            <div className="w-full md:max-w-sm">
+              <NewsletterForm />
+            </div>
           </div>
         </div>
       </div>
-      <div className="border-t border-white/10">
-        <p className="page py-5 text-center text-xs tracking-[0.15em] text-white/45">
-          © {new Date().getFullYear()} 50 BIGHA REAL ESTATE — BUILDING TRUST, CREATING FUTURES.
-        </p>
+      <div className="page flex flex-col gap-2 border-t border-line py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <p>© {new Date().getFullYear()} 50 Bigha Real Estate. All rights reserved.</p>
+        <p>Building trust, creating futures · Raipur, Chhattisgarh</p>
       </div>
     </footer>
   );

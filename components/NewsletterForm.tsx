@@ -23,7 +23,7 @@ export default function NewsletterForm() {
   };
 
   if (state === "done") {
-    return <p className="text-sm text-gold">Thanks — you&apos;re subscribed.</p>;
+    return <p className="text-sm font-medium text-forest" role="status">Thanks — you&apos;re subscribed.</p>;
   }
 
   return (
@@ -31,7 +31,7 @@ export default function NewsletterForm() {
       <label htmlFor="newsletter-email" className="sr-only">
         Email address
       </label>
-      <div className="flex gap-2">
+      <div className="flex gap-2 rounded-full border border-line bg-white p-1.5 focus-within:border-moss">
         <input
           id="newsletter-email"
           type="email"
@@ -39,13 +39,13 @@ export default function NewsletterForm() {
           placeholder="you@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="min-w-0 flex-1 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-gold focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent px-3 text-sm text-ink placeholder:text-muted focus:outline-none"
         />
         <button type="submit" disabled={state === "busy"} className="btn btn-primary btn-sm">
-          {state === "busy" ? "…" : "Join"}
+          {state === "busy" ? "…" : "Subscribe"}
         </button>
       </div>
-      {error && <p className="mt-2 text-xs text-red-300">{error}</p>}
+      {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
     </form>
   );
 }

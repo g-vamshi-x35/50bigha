@@ -53,7 +53,7 @@ export default function AdminOverview({ db }: { db: Database }) {
                     ))}
                   </div>
                   <div className="min-w-0 flex-1 text-sm">
-                    <Link href={`/properties/${p.id}`} className="font-semibold text-ink hover:text-gold-dark">
+                    <Link href={`/properties/${p.id}`} className="font-semibold text-ink hover:text-forest">
                       {p.title}
                     </Link>
                     <p className="text-muted">
@@ -115,8 +115,8 @@ export default function AdminOverview({ db }: { db: Database }) {
               <li key={b.userId} className="flex flex-wrap items-center gap-4 p-4">
                 <BuilderLogo logo={b.logo} size={44} />
                 <div className="min-w-0 flex-1 text-sm">
-                  <Link href={`/builders/${b.userId}`} className="flex items-center gap-1 font-semibold text-ink hover:text-gold-dark">
-                    {b.companyName} {b.verified && <BadgeCheck size={14} className="text-gold" />}
+                  <Link href={`/builders/${b.userId}`} className="flex items-center gap-1 font-semibold text-ink hover:text-forest">
+                    {b.companyName} {b.verified && <BadgeCheck size={14} className="text-moss" />}
                   </Link>
                   <p className="text-muted">
                     {b.city} · {b.experienceYears} yrs · {b.phone} · {b.email}
@@ -154,7 +154,7 @@ export default function AdminOverview({ db }: { db: Database }) {
                 {allProps.map((p) => (
                   <tr key={p.id}>
                     <td className="p-3">
-                      <Link href={`/properties/${p.id}`} className="font-medium text-ink hover:text-gold-dark">
+                      <Link href={`/properties/${p.id}`} className="font-medium text-ink hover:text-forest">
                         {p.title}
                       </Link>
                       <span className="block text-xs text-muted">

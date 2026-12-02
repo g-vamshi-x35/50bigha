@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import LogoutButton from "@/components/LogoutButton";
 import DashboardTabs from "@/components/dashboard/DashboardTabs";
 import { requireUser } from "@/lib/auth";
 import { ROLE_LABELS } from "@/lib/constants";
@@ -25,7 +26,7 @@ const TABS: Record<Role, { label: string; href: string }[]> = {
   ],
   builder: [
     { label: "Overview", href: "/dashboard" },
-    { label: "Company profile", href: "/dashboard/company" },
+    { label: "Company & services", href: "/dashboard/company" },
     { label: "Add project", href: "/dashboard/projects/new" },
     { label: "Enquiries", href: "/dashboard/enquiries" },
     { label: "Account", href: "/dashboard/account" },
@@ -42,18 +43,19 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <>
-      <section className="pattern-dark text-white">
-        <div className="page py-8">
-          <p className="eyebrow text-gold">{ROLE_LABELS[user.role]} dashboard</p>
-          <h1 className="mt-1 text-4xl">Hello, {user.name.split(" ")[0]}</h1>
+      <section className="border-b border-line bg-white">
+        <div className="page flex flex-wrap items-end justify-between gap-4 pb-2 pt-10">
+          <div>
+            <p className="eyebrow">{ROLE_LABELS[user.role]} dashboard</p>
+            <h1 className="mt-2 text-4xl text-ink sm:text-5xl">Hello, {user.name.split(" ")[0]}</h1>
+          </div>
+          <LogoutButton className="btn btn-outline btn-sm mb-2" />
         </div>
-      </section>
-      <div className="border-b border-line bg-white">
-        <div className="page">
+        <div className="page mt-6">
           <DashboardTabs tabs={TABS[user.role]} />
         </div>
-      </div>
-      <div className="page py-8 sm:py-10">{children}</div>
+      </section>
+      <div className="dash page py-10 sm:py-12">{children}</div>
     </>
   );
 }

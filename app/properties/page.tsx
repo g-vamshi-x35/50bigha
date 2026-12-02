@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import PropertyResults, { type SearchParams } from "@/components/PropertyResults";
+import { IMAGES } from "@/lib/images";
 
-export const metadata: Metadata = { title: "All properties" };
+export const metadata: Metadata = {
+  title: "All properties",
+  description: "Browse verified land, homes, rentals and commercial property in Raipur.",
+};
 
 export default function PropertiesPage({ searchParams }: { searchParams: SearchParams }) {
   return (
@@ -9,8 +13,9 @@ export default function PropertiesPage({ searchParams }: { searchParams: SearchP
       searchParams={searchParams}
       action="/properties"
       eyebrow="All listings"
-      title="Properties in Raipur"
-      text="Homes, plots, land and commercial spaces — every listing checked by our team before it goes live."
+      title="Every property, one place"
+      text="Land, homes, rentals and commercial spaces in Raipur — each listing checked by our team before it goes live."
+      image={IMAGES.interiorWide}
     />
   );
 }

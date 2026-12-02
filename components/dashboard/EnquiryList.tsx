@@ -28,7 +28,7 @@ export default function EnquiryList({
                   <p className="text-xs text-muted">
                     About:{" "}
                     {about.href ? (
-                      <Link href={about.href} className="text-gold-dark underline">
+                      <Link href={about.href} className="text-forest underline">
                         {about.title}
                       </Link>
                     ) : (

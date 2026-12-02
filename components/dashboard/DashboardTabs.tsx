@@ -15,7 +15,7 @@ export default function DashboardTabs({ tabs }: { tabs: { label: string; href: s
             href={t.href}
             aria-current={active ? "page" : undefined}
             className={`whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium transition-colors ${
-              active ? "border-gold text-ink" : "border-transparent text-muted hover:text-ink"
+              active ? "border-forest text-ink" : "border-transparent text-muted hover:text-ink"
             }`}
           >
             {t.label}

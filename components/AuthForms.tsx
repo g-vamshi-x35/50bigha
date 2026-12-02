@@ -69,7 +69,7 @@ export function LoginForm() {
       </button>
       <p className="text-center text-sm text-muted">
         New to 50 Bigha?{" "}
-        <Link href="/signup" className="font-medium text-gold-dark underline">
+        <Link href="/signup" className="font-medium text-forest underline">
           Create a free account
         </Link>
       </p>
@@ -104,7 +104,7 @@ export function SignupForm({ initialRole }: { initialRole: SignupRole }) {
             <label
               key={r.value}
               className={`cursor-pointer rounded-xl border p-3 transition-colors ${
-                form.role === r.value ? "border-gold bg-gold/10" : "border-line bg-white hover:border-gold/60"
+                form.role === r.value ? "border-forest bg-sage-soft" : "border-line bg-white hover:border-moss/50"
               }`}
             >
               <input
@@ -153,7 +153,7 @@ export function SignupForm({ initialRole }: { initialRole: SignupRole }) {
       </button>
       <p className="text-center text-sm text-muted">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-gold-dark underline">
+        <Link href="/login" className="font-medium text-forest underline">
           Sign in
         </Link>
       </p>

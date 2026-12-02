@@ -1,23 +1,22 @@
 import type { ListingPurpose, ProjectStage, PropertyCategory, Role, SignupRole } from "@/types";
 
 export const CATEGORY_GROUPS: { key: string; label: string; categories: PropertyCategory[] }[] = [
-  {
-    key: "residential",
-    label: "Residential",
-    categories: ["House", "Apartment", "Villa", "Room", "PG", "Plot"],
-  },
-  {
-    key: "land",
-    label: "Land",
-    categories: ["Farm Land", "Agriculture Land", "Industrial Land"],
-  },
+  { key: "homes", label: "Houses & flats", categories: ["House", "Apartment", "Villa"] },
+  { key: "rooms", label: "Rooms, PG & co-living", categories: ["Room", "PG", "Co-living"] },
+  { key: "land", label: "Land & plots", categories: ["Plot", "Farm Land", "Agriculture Land", "Industrial Land"] },
   { key: "commercial", label: "Commercial", categories: ["Commercial"] },
 ];
+
+/** Resolves a group key (or the older "residential" key) to its categories. */
+export function categoriesFor(key: string): PropertyCategory[] | null {
+  if (key === "residential") return ["House", "Apartment", "Villa", "Room", "PG", "Co-living"];
+  return CATEGORY_GROUPS.find((g) => g.key === key)?.categories ?? null;
+}
 
 export const CATEGORIES: PropertyCategory[] = CATEGORY_GROUPS.flatMap((g) => g.categories);
 
 /** Categories where bedrooms / bathrooms make sense. */
-export const BUILT_CATEGORIES: PropertyCategory[] = ["House", "Apartment", "Villa", "Room", "PG", "Commercial"];
+export const BUILT_CATEGORIES: PropertyCategory[] = ["House", "Apartment", "Villa", "Room", "PG", "Co-living", "Commercial"];
 
 export const PURPOSE_LABELS: Record<ListingPurpose, string> = {
   sale: "For sale",
@@ -32,7 +31,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   buyer: "Buyer",
   seller: "Seller",
   owner: "Owner",
-  builder: "Builder",
+  builder: "Builder / services",
   admin: "Admin",
 };
 
@@ -40,11 +39,37 @@ export const SIGNUP_ROLES: { value: SignupRole; label: string; hint: string }[] 
   { value: "buyer", label: "Buyer", hint: "Find, save and enquire about properties" },
   { value: "owner", label: "Owner", hint: "List your own property for sale or rent" },
   { value: "seller", label: "Seller", hint: "Sell or rent out properties you manage" },
-  { value: "builder", label: "Builder", hint: "Show your company, experience and projects" },
+  { value: "builder", label: "Builder / services", hint: "Builders, contractors, architects & other property services" },
 ];
 
 /** Roles that can add property listings. */
 export const LISTER_ROLES: Role[] = ["owner", "seller"];
+
+/** Services a builder / service account can offer. */
+export const SERVICE_TYPES = [
+  "Builder & developer",
+  "Construction contractor",
+  "Architect",
+  "Interior designer",
+  "Civil engineer",
+  "Electrical & plumbing",
+  "Legal & registration",
+  "Property valuation",
+];
+
+/** Well-known Raipur localities, used to suggest searches by location. */
+export const POPULAR_LOCALITIES = [
+  "Shankar Nagar",
+  "VIP Road",
+  "Telibandha",
+  "Naya Raipur",
+  "Amlidih",
+  "Mowa",
+  "Devendra Nagar",
+  "Saddu",
+  "Tatibandh",
+  "Kota",
+];
 
 export const STAGE_LABELS: Record<ProjectStage, string> = {
   upcoming: "Upcoming",

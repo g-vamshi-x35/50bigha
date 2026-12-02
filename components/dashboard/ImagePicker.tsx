@@ -69,7 +69,7 @@ export default function ImagePicker({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-gold/60 bg-gold/5 text-xs font-medium text-gold-dark hover:bg-gold/10"
+            className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-moss/50 bg-sage-soft text-xs font-medium text-forest hover:bg-sage-soft"
           >
             <ImagePlus size={20} />
             Add photo{max > 1 ? "s" : ""}
@@ -100,7 +100,7 @@ function Thumb({ src, cover, onRemove }: { src: string; cover: boolean; onRemove
       {/* eslint-disable-next-line @next/next/no-img-element -- local preview */}
       <img src={src} alt="" className="h-full w-full object-cover" />
       {cover && (
-        <span className="absolute bottom-1 left-1 rounded bg-ink/80 px-1.5 py-0.5 text-[10px] font-semibold text-gold">
+        <span className="absolute bottom-1 left-1 rounded bg-ink/80 px-1.5 py-0.5 text-[10px] font-semibold text-moss">
           Cover
         </span>
       )}

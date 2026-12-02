@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Bath, BedDouble, Calendar, Car, Compass, FileText, MapPin, Phone, Ruler, Tag } from "lucide-react";
+import { Bath, BedDouble, Calendar, Car, Check, ChevronRight, Compass, FileText, MapPin, Phone, Ruler, ShieldCheck, Tag } from "lucide-react";
 import Gallery from "@/components/Gallery";
 import EnquiryForm from "@/components/EnquiryForm";
 import FavoriteButton from "@/components/FavoriteButton";
@@ -9,7 +9,7 @@ import PropertyCard from "@/components/PropertyCard";
 import StatusBadge from "@/components/StatusBadge";
 import { getCurrentUser } from "@/lib/auth";
 import { liveDb } from "@/lib/queries";
-import { formatDate, formatPrice, PURPOSE_LABELS } from "@/lib/constants";
+import { categoriesFor, formatDate, formatPrice, PURPOSE_LABELS } from "@/lib/constants";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -40,8 +40,14 @@ export default async function PropertyPage({ params }: Params) {
   const address = [...new Set([p.locality, p.city, p.district, p.state].filter(Boolean))].join(", ");
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
+  const section = categoriesFor("land")?.includes(p.category)
+    ? { label: "Land & plots", href: "/land" }
+    : p.purpose === "rent"
+      ? { label: "Rentals", href: "/rent" }
+      : { label: "Buy", href: "/buy" };
+
   const specs = [
-    { icon: Ruler, label: "Area", value: `${p.areaSqft.toLocaleString("en-IN")} sqft` },
+    { icon: Ruler, label: "Area", value: `${p.areaSqft.toLocaleString("en-IN")} sq.ft` },
     { icon: Tag, label: "Type", value: p.category },
     p.bedrooms ? { icon: BedDouble, label: "Bedrooms", value: String(p.bedrooms) } : null,
     p.bathrooms ? { icon: Bath, label: "Bathrooms", value: String(p.bathrooms) } : null,
@@ -52,9 +58,9 @@ export default async function PropertyPage({ params }: Params) {
   ].filter((s) => s !== null);
 
   return (
-    <div className="page py-8 sm:py-12">
+    <div className="page pb-20 pt-8 sm:pt-10 lg:pb-28">
       {!isPublic && (
-        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <StatusBadge status={p.closed ? "closed" : p.status} />
           {isOwner ? "Only you can see this page until the listing is live." : "Admin preview — not visible to the public."}
           {isOwner && (
@@ -65,54 +71,67 @@ export default async function PropertyPage({ params }: Params) {
         </div>
       )}
 
-      <nav className="text-sm text-muted">
-        <Link href={p.purpose === "rent" ? "/rent" : "/buy"} className="hover:text-gold-dark">
-          {p.purpose === "rent" ? "Rent" : "Buy"}
-        </Link>{" "}
-        / {p.category}
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
+        <Link href="/" className="hover:text-forest">
+          Home
+        </Link>
+        <ChevronRight size={14} />
+        <Link href={section.href} className="hover:text-forest">
+          {section.label}
+        </Link>
+        <ChevronRight size={14} />
+        <span className="text-ink">{p.category}</span>
       </nav>
 
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <span className="rounded-md bg-navy px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-gold">
-            {PURPOSE_LABELS[p.purpose]}
-          </span>
-          <h1 className="mt-3 text-4xl leading-tight text-ink sm:text-5xl">{p.title}</h1>
-          <p className="mt-2 flex items-center gap-1.5 text-muted">
-            <MapPin size={16} className="text-gold" /> {address}
+      <div className="mt-5 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+          <p className="eyebrow">
+            {PURPOSE_LABELS[p.purpose]} · {p.category}
+          </p>
+          <h1 className="mt-3 font-body text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl lg:text-5xl">{p.title}</h1>
+          <p className="mt-3 flex items-start gap-1.5 text-muted">
+            <MapPin size={17} className="mt-0.5 shrink-0 text-moss" /> {address}
           </p>
         </div>
-        <p className="text-3xl font-bold text-gold-dark sm:text-4xl">{formatPrice(p.price, p.purpose)}</p>
+        <div className="shrink-0 md:text-right">
+          <p className="text-xs uppercase tracking-wider text-muted">{p.purpose === "rent" ? "Rent" : "Price"}</p>
+          <p className="mt-1 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{formatPrice(p.price, p.purpose)}</p>
+          {p.purpose === "sale" && p.areaSqft > 0 && (
+            <p className="mt-1 text-sm text-muted">
+              ≈ ₹{Math.round(p.price / p.areaSqft).toLocaleString("en-IN")} per sq.ft
+            </p>
+          )}
+        </div>
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1.7fr_1fr]">
-        <div className="min-w-0 space-y-8">
+      <div className="mt-8 grid gap-10 lg:grid-cols-[1.7fr_1fr] lg:gap-12">
+        <div className="min-w-0 space-y-12">
           <Gallery images={p.images} title={p.title} />
 
-          <section className="card p-6">
-            <h2 className="text-2xl text-ink">Details</h2>
-            <dl className="mt-5 grid grid-cols-2 gap-5 sm:grid-cols-4">
+          <section>
+            <h2 className="text-3xl text-ink sm:text-4xl">Key details</h2>
+            <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-4">
               {specs.map((s) => (
-                <div key={s.label}>
+                <div key={s.label} className="bg-white p-5">
                   <dt className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-muted">
-                    <s.icon size={14} className="text-gold" /> {s.label}
+                    <s.icon size={14} className="text-moss" /> {s.label}
                   </dt>
-                  <dd className="mt-1 font-medium text-ink">{s.value}</dd>
+                  <dd className="mt-1.5 font-semibold text-ink">{s.value}</dd>
                 </div>
               ))}
             </dl>
           </section>
 
-          <section className="card p-6">
-            <h2 className="text-2xl text-ink">About this property</h2>
-            <p className="mt-3 whitespace-pre-line leading-relaxed text-slate">{p.description}</p>
+          <section>
+            <h2 className="text-3xl text-ink sm:text-4xl">About this property</h2>
+            <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-slate">{p.description}</p>
             {p.amenities.length > 0 && (
               <>
-                <h3 className="mt-6 font-body text-sm font-semibold uppercase tracking-wider text-ink">Amenities</h3>
-                <ul className="mt-3 flex flex-wrap gap-2">
+                <h3 className="mt-8 text-base text-ink">Amenities</h3>
+                <ul className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
                   {p.amenities.map((a) => (
-                    <li key={a} className="rounded-md border border-line bg-soft px-3 py-1 text-sm text-slate">
-                      {a}
+                    <li key={a} className="flex items-center gap-2.5 text-sm text-slate">
+                      <Check size={16} className="shrink-0 text-moss" /> {a}
                     </li>
                   ))}
                 </ul>
@@ -120,9 +139,9 @@ export default async function PropertyPage({ params }: Params) {
             )}
           </section>
 
-          <section className="card flex flex-wrap items-center justify-between gap-4 p-6">
+          <section className="flex flex-col gap-4 rounded-[var(--radius-card)] bg-sand p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div>
-              <h2 className="text-2xl text-ink">Location</h2>
+              <h2 className="text-3xl text-ink">Location</h2>
               <p className="mt-1 text-muted">{address}</p>
             </div>
             <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
@@ -131,16 +150,19 @@ export default async function PropertyPage({ params }: Params) {
           </section>
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           <div className="card p-6">
             <p className="text-xs uppercase tracking-wider text-muted">Listed by</p>
             <p className="mt-1 text-lg font-semibold text-ink">{p.contactName}</p>
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+              <ShieldCheck size={14} className="text-moss" /> Listing checked by 50 Bigha
+            </p>
             {user ? (
-              <a href={`tel:${p.contactPhone.replace(/\s/g, "")}`} className="btn btn-dark mt-4 w-full">
+              <a href={`tel:${p.contactPhone.replace(/\s/g, "")}`} className="btn btn-primary mt-5 w-full">
                 <Phone size={15} /> {p.contactPhone}
               </a>
             ) : (
-              <Link href="/login" className="btn btn-dark mt-4 w-full">
+              <Link href="/login" className="btn btn-primary mt-5 w-full">
                 <Phone size={15} /> Sign in to see phone number
               </Link>
             )}
@@ -153,9 +175,9 @@ export default async function PropertyPage({ params }: Params) {
 
           {isPublic && !isOwner && (
             <div className="card p-6">
-              <h2 className="text-2xl text-ink">Send an enquiry</h2>
+              <h2 className="font-body text-lg font-semibold text-ink">Send an enquiry</h2>
               <p className="mt-1 text-sm text-muted">Your message goes directly to the lister.</p>
-              <div className="mt-4">
+              <div className="mt-5">
                 <EnquiryForm
                   propertyId={p.id}
                   defaults={user ? { name: user.name, email: user.email, phone: user.phone } : undefined}
@@ -168,9 +190,10 @@ export default async function PropertyPage({ params }: Params) {
       </div>
 
       {related.length > 0 && (
-        <section className="mt-16">
-          <h2 className="text-3xl text-ink">More {p.category} listings</h2>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="mt-20 border-t border-line pt-14 lg:mt-28">
+          <p className="eyebrow">You may also like</p>
+          <h2 className="mt-3 text-4xl text-ink sm:text-5xl">More {p.category.toLowerCase()} listings</h2>
+          <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((r) => (
               <PropertyCard key={r.id} property={r} />
             ))}

@@ -1,5 +1,6 @@
 import { fail, guard, int, isEmail, isPhone, ok, str } from "@/lib/api";
 import { now, readDb, updateDb } from "@/lib/db";
+import { SERVICE_TYPES } from "@/lib/constants";
 import { deleteImages, getImageFiles, saveImages, UploadError } from "@/lib/uploads";
 
 /** Builder creates or updates their public company profile (multipart, optional logo). */
@@ -17,6 +18,7 @@ export async function PUT(request: Request) {
   const phone = str(form, "phone", 20);
   const email = str(form, "email", 120);
   const website = str(form, "website", 200);
+  const services = form.getAll("services").map(String).filter((s) => SERVICE_TYPES.includes(s));
   const removeLogo = form.get("removeLogo") === "on";
 
   if (companyName.length < 2) return fail("Enter your company name.");
@@ -24,6 +26,7 @@ export async function PUT(request: Request) {
   if (experienceYears === null || Number.isNaN(experienceYears) || experienceYears > 100) {
     return fail("Enter years of experience as a number.");
   }
+  if (services.length === 0) return fail("Choose at least one service you offer.");
   if (!city) return fail("Enter the city you work in.");
   if (!isPhone(phone)) return fail("Enter a valid business phone number.");
   if (!isEmail(email)) return fail("Enter a valid business email.");
@@ -45,7 +48,7 @@ export async function PUT(request: Request) {
   const logo = newLogo ?? (removeLogo ? null : previous?.logo ?? null);
 
   await updateDb((db) => {
-    const fields = { companyName, about, experienceYears, city, phone, email, website, logo, updatedAt: now() };
+    const fields = { companyName, about, experienceYears, services, city, phone, email, website, logo, updatedAt: now() };
     const p = db.builderProfiles.find((b) => b.userId === g.user.id);
     if (p) Object.assign(p, fields);
     else db.builderProfiles.push({ userId: g.user.id, verified: false, ...fields });

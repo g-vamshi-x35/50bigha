@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import ImagePicker, { useImagePicker } from "./ImagePicker";
 import { sendForm } from "@/lib/client";
+import { SERVICE_TYPES } from "@/lib/constants";
 import type { BuilderProfile } from "@/types";
 
 type Initial = Partial<BuilderProfile> & { phone: string; email: string };
@@ -72,6 +73,17 @@ export default function CompanyForm({ initial }: { initial: Initial }) {
           <input id="email" name="email" type="email" className="input" defaultValue={initial.email} />
         </div>
       </div>
+      <fieldset>
+        <legend className="label">Services you offer</legend>
+        <div className="flex flex-wrap gap-2">
+          {SERVICE_TYPES.map((s) => (
+            <label key={s} className="chip-check">
+              <input type="checkbox" name="services" value={s} defaultChecked={initial.services?.includes(s)} />
+              <span>{s}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <div>
         <label htmlFor="about" className="label">
           About your company

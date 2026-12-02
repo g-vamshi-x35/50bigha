@@ -1,56 +1,76 @@
 @import "tailwindcss";
 
-/* 50 Bigha brand palette (from plan/theme.png) */
+/*
+ * 50 Bigha design system — natural green, off-white and charcoal.
+ * Display: Italiana (thin, elegant serif) for large headings only.
+ * Body: Manrope for everything else, including prices and numbers.
+ */
 @theme {
-  --color-ink: #0b0f19; /* premium black */
-  --color-navy: #14213d; /* royal navy */
-  --color-navy-light: #1c2c52;
-  --color-gold: #d4af37; /* luxury gold */
-  --color-gold-dark: #b8962c;
-  --color-gold-light: #f6e6a8;
-  --color-soft: #f8f8f8; /* soft gray */
-  --color-line: #e6e6e6; /* silver */
-  --color-slate: #2f3640; /* dark gray */
-  --color-muted: #5f6672;
+  --color-ink: #1c1f1d; /* charcoal: text and dark surfaces */
+  --color-slate: #3b403c; /* body text */
+  --color-muted: #5c615c; /* secondary text */
+  --color-line: #e4e1da; /* borders */
+  --color-cream: #f7f5f0; /* page background (off-white) */
+  --color-sand: #efece5; /* alternate section background */
+  --color-forest: #2f4a3a; /* primary green */
+  --color-forest-dark: #223628;
+  --color-moss: #4f6a51; /* secondary green, icons and labels */
+  --color-sage: #b4c5b0; /* light green on dark surfaces */
+  --color-sage-soft: #e6ece3; /* green tint */
 
-  --font-display: var(--font-cormorant), "Times New Roman", serif;
-  --font-body: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-italiana), "Times New Roman", serif;
+  --font-body: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
 
-  --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.08);
-  --radius-card: 20px;
+  --radius-card: 16px;
+  --shadow-soft: 0 1px 2px rgba(28, 31, 29, 0.04), 0 12px 32px -12px rgba(28, 31, 29, 0.12);
 }
 
 @layer base {
   html {
-    background: var(--color-ink);
+    background: var(--color-cream);
+    scroll-behavior: smooth;
   }
 
   body {
-    background: var(--color-soft);
+    background: var(--color-cream);
     color: var(--color-ink);
     font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
   }
 
   h1,
   h2,
-  h3,
-  h4,
   .font-display {
     font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.005em;
+    line-height: 1.08;
+  }
+
+  h3,
+  h4 {
+    font-family: var(--font-body);
     font-weight: 600;
     letter-spacing: -0.01em;
-    /* Cormorant's default old-style numbers make prices look uneven. */
-    font-variant-numeric: lining-nums;
+  }
+
+  /* Dashboard headings carry counts and numbers, so they use the body font. */
+  .dash h2,
+  .dash h3 {
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
   }
 
   ::selection {
-    background: var(--color-gold);
-    color: var(--color-ink);
+    background: var(--color-forest);
+    color: #fff;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-gold);
-    outline-offset: 2px;
+    outline: 2px solid var(--color-moss);
+    outline-offset: 3px;
   }
 }
 
@@ -58,28 +78,39 @@
   .page {
     margin-inline: auto;
     width: 100%;
-    max-width: 72rem;
+    max-width: 80rem;
     padding-inline: 1rem;
   }
   @media (min-width: 640px) {
     .page {
-      padding-inline: 1.5rem;
+      padding-inline: 2rem;
     }
   }
 
+  /* Section rhythm */
+  .section {
+    padding-block: 4.5rem;
+  }
+  @media (min-width: 1024px) {
+    .section {
+      padding-block: 7rem;
+    }
+  }
+
+  /* Small uppercase label above headings */
   .eyebrow {
+    font-family: var(--font-body);
     font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--color-gold-dark);
+    color: var(--color-moss);
   }
 
   .card {
     background: #fff;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
   }
 
   .btn {
@@ -87,44 +118,67 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 0.5rem;
+    border-radius: 9999px;
     border: 1px solid transparent;
-    padding: 0.75rem 1.4rem;
-    font-size: 0.8rem;
+    padding: 0.8rem 1.5rem;
+    font-size: 0.9rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    line-height: 1.2;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s,
+      transform 0.25s;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
   }
   .btn:disabled {
     opacity: 0.55;
     cursor: not-allowed;
   }
   .btn-primary {
-    background: var(--color-gold);
-    color: var(--color-ink);
+    background: var(--color-forest);
+    color: #fff;
   }
   .btn-primary:hover:not(:disabled) {
-    background: var(--color-gold-dark);
-    box-shadow: 0 8px 24px -8px rgba(212, 175, 55, 0.6);
+    background: var(--color-forest-dark);
   }
   .btn-outline {
-    border-color: var(--color-gold);
-    color: var(--color-gold-dark);
+    border-color: var(--color-ink);
+    color: var(--color-ink);
     background: transparent;
   }
   .btn-outline:hover:not(:disabled) {
-    background: var(--color-gold);
-    color: var(--color-ink);
+    background: var(--color-ink);
+    color: #fff;
   }
   .btn-dark {
-    background: var(--color-navy);
+    background: var(--color-ink);
     color: #fff;
   }
   .btn-dark:hover:not(:disabled) {
-    background: var(--color-navy-light);
+    background: #000;
+  }
+  /* For dark / photo backgrounds */
+  .btn-light {
+    background: #fff;
+    color: var(--color-ink);
+  }
+  .btn-light:hover:not(:disabled) {
+    background: var(--color-sage-soft);
+  }
+  .btn-ghost-light {
+    border-color: rgba(255, 255, 255, 0.6);
+    color: #fff;
+    background: transparent;
+  }
+  .btn-ghost-light:hover:not(:disabled) {
+    background: #fff;
+    color: var(--color-ink);
+    border-color: #fff;
   }
   .btn-danger {
     border-color: #f1c4c4;
@@ -135,49 +189,169 @@
     background: #fef3f2;
   }
   .btn-sm {
-    padding: 0.5rem 0.9rem;
-    font-size: 0.7rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  /* Text link with an arrow, e.g. "View all" */
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 2px;
+    transition: color 0.2s;
+  }
+  .link-arrow:hover {
+    color: var(--color-forest);
   }
 
   .label {
     display: block;
     margin-bottom: 0.4rem;
     font-size: 0.8rem;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--color-slate);
   }
   .input {
     width: 100%;
-    border-radius: 0.5rem;
+    border-radius: 0.75rem;
     border: 1px solid var(--color-line);
     background: #fff;
-    padding: 0.65rem 0.85rem;
+    padding: 0.75rem 0.95rem;
     font-size: 0.95rem;
     color: var(--color-ink);
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
   }
   .input::placeholder {
-    color: #9aa0a8;
+    color: #9a9e98;
   }
   .input:focus {
     outline: none;
-    border-color: var(--color-gold);
-    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+    border-color: var(--color-moss);
+    box-shadow: 0 0 0 3px rgba(79, 106, 81, 0.18);
   }
 
-  .pattern-dark {
-    background-color: var(--color-ink);
-    background-image:
-      radial-gradient(ellipse at 80% 0%, rgba(212, 175, 55, 0.16), transparent 55%),
-      linear-gradient(135deg, var(--color-navy) 0%, var(--color-ink) 70%);
+  /* Checkbox shown as a selectable pill */
+  .chip-check {
+    position: relative;
+    cursor: pointer;
+  }
+  .chip-check input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+  .chip-check span {
+    display: inline-block;
+    border-radius: 9999px;
+    border: 1px solid var(--color-line);
+    background: #fff;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
+    color: var(--color-slate);
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s;
+  }
+  .chip-check input:checked + span {
+    background: var(--color-forest);
+    border-color: var(--color-forest);
+    color: #fff;
+  }
+  .chip-check input:focus-visible + span {
+    outline: 2px solid var(--color-moss);
+    outline-offset: 2px;
+  }
+
+  /* Dark band used by dashboards and small headers */
+  .section-dark {
+    background: var(--color-forest-dark);
+    color: #fff;
+  }
+
+  /* Photo with a calm dark overlay for text on top */
+  .photo-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(20, 24, 21, 0.5) 0%, rgba(20, 24, 21, 0.42) 45%, rgba(20, 24, 21, 0.7) 100%);
   }
 }
 
+/* Scroll reveal: content is only hidden when the browser runs scripts, so it is always visible without JavaScript. */
+@media (scripting: enabled) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hero text entrance: pure CSS, so it never waits for JavaScript. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+/* Slow zoom on hero photos */
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.hero-zoom {
+  animation: hero-zoom 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
+    animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
   }
 }

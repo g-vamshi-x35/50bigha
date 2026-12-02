@@ -13,6 +13,7 @@ export type PropertyCategory =
   | "Villa"
   | "Room"
   | "PG"
+  | "Co-living"
   | "Plot"
   | "Farm Land"
   | "Agriculture Land"
@@ -77,6 +78,8 @@ export interface BuilderProfile {
   email: string;
   website: string;
   logo: string | null;
+  /** What the company offers (see SERVICE_TYPES). Older profiles may not have it. */
+  services?: string[];
   /** Set by an admin after checking the company. */
   verified: boolean;
   updatedAt: string;

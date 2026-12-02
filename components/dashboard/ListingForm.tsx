@@ -55,7 +55,7 @@ export default function ListingForm({ initial, propertyId }: { initial: Initial;
               <label
                 key={v}
                 className={`cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium ${
-                  purpose === v ? "border-gold bg-gold/10 text-ink" : "border-line text-muted"
+                  purpose === v ? "border-forest bg-sage-soft text-ink" : "border-line text-muted"
                 }`}
               >
                 <input type="radio" name="purpose" value={v} checked={purpose === v} onChange={() => setPurpose(v)} className="sr-only" />
@@ -106,7 +106,7 @@ export default function ListingForm({ initial, propertyId }: { initial: Initial;
               onChange={(e) => setPrice(e.target.value.replace(/[^\d,]/g, ""))}
               placeholder={purpose === "rent" ? "e.g. 12000" : "e.g. 3500000"}
             />
-            {priceNum > 0 && <p className="mt-1 text-xs text-gold-dark">= {formatPrice(priceNum, purpose)}</p>}
+            {priceNum > 0 && <p className="mt-1 text-xs text-forest">= {formatPrice(priceNum, purpose)}</p>}
           </div>
           <div>
             <label htmlFor="areaSqft" className="label">

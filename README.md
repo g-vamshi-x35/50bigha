@@ -1,8 +1,17 @@
 # 50 Bigha Real Estate
 
-Find • Build • Rent • Invest — a real estate website for Raipur where owners, sellers and
-builders add real listings with photos, an admin approves them, and buyers browse, save and
-enquire.
+Find • Build • Rent • Invest — a real estate website for Raipur where owners, sellers,
+builders and service providers add real listings with photos, an admin approves them, and
+buyers browse, save and enquire.
+
+Four main sections:
+
+| Section | Page | What's there |
+| --- | --- | --- |
+| Land & Plots | `/land` | Plots, farm, agriculture and industrial land |
+| Houses & Properties | `/buy` | Houses, flats and villas for sale |
+| Rental Properties | `/rent` | Family homes, rooms, PG and co-living |
+| Builders & Services | `/builders` | Builders, contractors, architects, interior designers and more (filter with `?service=`) |
 
 ## Run it locally
 
@@ -23,7 +32,7 @@ as real accounts add them and the admin approves them.
 | --- | --- |
 | **Buyer** | Save properties, send enquiries, see saved properties and sent enquiries in the dashboard |
 | **Owner** / **Seller** | Add properties for sale or rent with up to 10 photos, edit, mark sold/rented, delete, read enquiries |
-| **Builder** | Company profile (experience, city, logo), add projects with photos, read enquiries |
+| **Builder / services** | Company profile (services offered, experience, city, logo), add projects with photos, read enquiries |
 | **Admin** | Approve / reject listings and projects, verify builders, remove fake listings, read contact messages and newsletter sign-ups |
 
 Anyone can sign up as Buyer, Owner, Seller or Builder at `/signup`.
@@ -44,10 +53,31 @@ Back up the `.data/` folder. Serverless hosts such as Vercel don't keep files on
 requests, so to deploy there, move `lib/db.ts` and `lib/uploads.ts` to a hosted database and
 file storage first.
 
+## Design system
+
+Inspired by the Framer "Ambience" template: large photo heroes, thin display headings,
+small uppercase labels, image-led cards and lots of white space.
+
+- **Colours** (`app/globals.css`, `@theme`): forest green `#2F4A3A`, moss `#4F6A51`,
+  off-white `#F7F5F0`, sand `#EFECE5`, charcoal `#1C1F1D`. All text colours meet WCAG AA contrast.
+- **Fonts**: Italiana for large headings, Manrope for everything else (including prices and
+  numbers).
+- **Shared pieces**: `.btn` (`-primary`, `-outline`, `-light`, `-ghost-light`), `.card`, `.input`,
+  `.eyebrow`, `.section`, `PageHeader` (photo header), `SectionHeading`, `PropertyCard`, `SearchBar`.
+- **Animation**: add `data-reveal` to any element to fade it up on scroll. The animation is
+  turned off for people who prefer reduced motion, and content is always visible without JavaScript.
+
+### Site photos
+
+Section and header photos live in `public/images/` and are listed in `lib/images.ts`. They are
+from Unsplash (free for commercial use under the Unsplash License). To use your own photo,
+replace a file with one of the same name, for example `public/images/hero-villa.jpg`.
+Listing and project photos always come from the accounts that upload them.
+
 ## Project layout
 
 - `app/` — pages and API routes (`app/api/*`)
 - `app/dashboard/` — dashboards for each account type
 - `components/` — UI pieces; `components/dashboard/` — dashboard forms and lists
-- `lib/` — database, auth, uploads, validation, shared constants
+- `lib/` — database, auth, uploads, validation, shared constants, site photos (`images.ts`)
 - `plan/` — brand guide and business plan

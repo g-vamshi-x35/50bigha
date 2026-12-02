@@ -73,7 +73,7 @@ export default function BuyerOverview({ db, user }: { db: Database; user: Public
                 <li key={e.id} className="p-5">
                   <div className="flex flex-wrap justify-between gap-2">
                     {about.href ? (
-                      <Link href={about.href} className="font-semibold text-ink hover:text-gold-dark">
+                      <Link href={about.href} className="font-semibold text-ink hover:text-forest">
                         {about.title}
                       </Link>
                     ) : (
