@@ -60,7 +60,7 @@ small uppercase labels, image-led cards and lots of white space.
 
 - **Colours** (`app/globals.css`, `@theme`): forest green `#2F4A3A`, moss `#4F6A51`,
   off-white `#F7F5F0`, sand `#EFECE5`, charcoal `#1C1F1D`. All text colours meet WCAG AA contrast.
-- **Fonts**: Italiana for large headings, Manrope for everything else (including prices and
+- **Fonts**: Playfair Display for headings, Manrope for body text, navigation, buttons and property details (including prices and
   numbers).
 - **Shared pieces**: `.btn` (`-primary`, `-outline`, `-light`, `-ghost-light`), `.card`, `.input`,
   `.eyebrow`, `.section`, `PageHeader` (photo header), `SectionHeading`, `PropertyCard`, `SearchBar`.

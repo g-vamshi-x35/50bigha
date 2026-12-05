@@ -125,7 +125,7 @@ export default function Navbar({ user }: { user: { name: string; role: Role } | 
                 <li key={l.href}>
                   <Link
                     href={l.href}
-                    className={`flex items-center justify-between border-b border-line py-4 font-display text-3xl ${
+                    className={`flex items-center justify-between border-b border-line py-4 text-2xl font-medium tracking-tight ${
                       isActive(l.href) ? "text-forest" : "text-ink"
                     }`}
                   >

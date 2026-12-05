@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Italiana, Manrope } from "next/font/google";
+import { Manrope, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import RevealObserver from "@/components/RevealObserver";
 import { getCurrentUser } from "@/lib/auth";
 
-const italiana = Italiana({
-  variable: "--font-italiana",
+// Headings: Playfair Display (variable font, weights 400–900).
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
-  weight: "400",
 });
 
 const manrope = Manrope({
@@ -41,7 +41,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const user = await getCurrentUser();
 
   return (
-    <html lang="en-IN" className={`${italiana.variable} ${manrope.variable}`}>
+    <html lang="en-IN" className={`${playfair.variable} ${manrope.variable}`}>
       <body className="flex min-h-screen flex-col">
         <a
           href="#main"

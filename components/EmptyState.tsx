@@ -15,7 +15,7 @@ export default function EmptyState({ icon: Icon, title, text, action, secondary 
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-sage-soft text-forest">
         <Icon size={24} strokeWidth={1.6} />
       </span>
-      <h3 className="mx-auto mt-5 max-w-md font-display text-3xl font-normal text-ink">{title}</h3>
+      <h3 className="mx-auto mt-5 max-w-md text-3xl font-normal text-ink">{title}</h3>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">{text}</p>
       {(action || secondary) && (
         <div className="mt-7 flex flex-wrap justify-center gap-3">

@@ -92,7 +92,7 @@ export default async function BuildersPage({ searchParams }: { searchParams: Pro
                     <div className="flex items-start gap-4 px-1 pt-5">
                       <BuilderLogo logo={profile.logo} size={52} />
                       <div className="min-w-0">
-                        <h2 className="flex items-center gap-1.5 font-body text-xl font-semibold text-ink group-hover:text-forest">
+                        <h2 className="flex items-center gap-1.5 text-2xl font-medium text-ink group-hover:text-forest">
                           <span className="truncate">{profile.companyName}</span>
                           {profile.verified && <BadgeCheck size={18} className="shrink-0 text-moss" aria-label="Verified" />}
                         </h2>

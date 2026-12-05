@@ -58,7 +58,7 @@ export default async function ContactPage() {
           </p>
         </div>
         <div className="card p-6 sm:p-10">
-          <h2 className="font-body text-2xl font-semibold text-ink">Send us a message</h2>
+          <h2 className="text-3xl text-ink">Send us a message</h2>
           <p className="mt-1 text-sm text-muted">We usually reply within one working day.</p>
           <div className="mt-6">
             <EnquiryForm

@@ -138,7 +138,7 @@ export default async function BuilderPage({ params }: Params) {
 
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           <div className="card space-y-4 p-6 text-sm">
-            <h2 className="font-body text-lg font-semibold text-ink">Contact</h2>
+            <h2 className="text-xl font-medium text-ink">Contact</h2>
             <a href={`tel:${profile.phone.replace(/\s/g, "")}`} className="btn btn-primary w-full">
               <Phone size={15} /> {profile.phone}
             </a>
@@ -153,7 +153,7 @@ export default async function BuilderPage({ params }: Params) {
           </div>
           {!isSelf && (
             <div className="card p-6">
-              <h2 className="font-body text-lg font-semibold text-ink">Send a message</h2>
+              <h2 className="text-xl font-medium text-ink">Send a message</h2>
               <p className="mt-1 text-sm text-muted">It goes straight to {profile.companyName}.</p>
               <div className="mt-5">
                 <EnquiryForm

@@ -2,8 +2,8 @@
 
 /*
  * 50 Bigha design system — natural green, off-white and charcoal.
- * Display: Italiana (thin, elegant serif) for large headings only.
- * Body: Manrope for everything else, including prices and numbers.
+ * Headings: Playfair Display (h1–h3 and .font-display).
+ * Body: Manrope for text, navigation, buttons, forms and property details (prices, area, specs).
  */
 @theme {
   --color-ink: #1c1f1d; /* charcoal: text and dark surfaces */
@@ -18,7 +18,7 @@
   --color-sage: #b4c5b0; /* light green on dark surfaces */
   --color-sage-soft: #e6ece3; /* green tint */
 
-  --font-display: var(--font-italiana), "Times New Roman", serif;
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
   --font-body: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
 
   --radius-card: 16px;
@@ -38,29 +38,29 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Headings: Playfair Display, regular weight for large titles, medium for smaller ones. */
   h1,
   h2,
+  h3,
   .font-display {
     font-family: var(--font-display);
     font-weight: 400;
+    font-variant-numeric: lining-nums;
+    letter-spacing: -0.015em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  h3 {
+    font-weight: 500;
     letter-spacing: -0.005em;
-    line-height: 1.08;
+    line-height: 1.3;
   }
 
-  h3,
+  /* Small labels stay in Manrope. */
   h4 {
     font-family: var(--font-body);
     font-weight: 600;
     letter-spacing: -0.01em;
-  }
-
-  /* Dashboard headings carry counts and numbers, so they use the body font. */
-  .dash h2,
-  .dash h3 {
-    font-family: var(--font-body);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1.25;
   }
 
   ::selection {

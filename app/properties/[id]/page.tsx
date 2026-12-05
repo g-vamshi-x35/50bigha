@@ -88,7 +88,7 @@ export default async function PropertyPage({ params }: Params) {
           <p className="eyebrow">
             {PURPOSE_LABELS[p.purpose]} · {p.category}
           </p>
-          <h1 className="mt-3 font-body text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl lg:text-5xl">{p.title}</h1>
+          <h1 className="mt-3 text-3xl leading-tight text-ink sm:text-4xl lg:text-5xl">{p.title}</h1>
           <p className="mt-3 flex items-start gap-1.5 text-muted">
             <MapPin size={17} className="mt-0.5 shrink-0 text-moss" /> {address}
           </p>
@@ -175,7 +175,7 @@ export default async function PropertyPage({ params }: Params) {
 
           {isPublic && !isOwner && (
             <div className="card p-6">
-              <h2 className="font-body text-lg font-semibold text-ink">Send an enquiry</h2>
+              <h2 className="text-xl font-medium text-ink">Send an enquiry</h2>
               <p className="mt-1 text-sm text-muted">Your message goes directly to the lister.</p>
               <div className="mt-5">
                 <EnquiryForm
