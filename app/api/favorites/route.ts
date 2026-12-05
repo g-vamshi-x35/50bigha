@@ -1,11 +1,11 @@
-import { fail, guard, ok } from "@/lib/api";
+import { fail, guard, ok, readJson } from "@/lib/api";
 import { now, updateDb } from "@/lib/db";
 
 /** Toggle a saved property for the signed-in user. */
 export async function POST(request: Request) {
   const g = await guard(request);
   if (g.error) return g.error;
-  const body = await request.json().catch(() => null);
+  const body = await readJson(request);
   const propertyId = String(body?.propertyId ?? "");
 
   const result = await updateDb((db) => {

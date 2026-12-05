@@ -8,19 +8,35 @@ import type { PublicUser, Role, User } from "@/types";
 export const SESSION_COOKIE = "fb_session";
 const SESSION_DAYS = 30;
 
+/**
+ * Passwords are hashed with scrypt (memory-hard, built into Node) and a random 16-byte salt per
+ * password. Only "salt:hash" is stored — the password itself can never be read back.
+ * Cost N=2^15, r=8, p=1 (about 32 MB and ~0.1 s per check): slow for attackers, fine for sign-ins.
+ */
+const SCRYPT = { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+
 export function hashPassword(password: string): string {
   const salt = randomBytes(16).toString("hex");
-  const hash = scryptSync(password, salt, 64).toString("hex");
-  return `${salt}:${hash}`;
+  const hash = scryptSync(password, salt, 64, SCRYPT).toString("hex");
+  return `s2:${salt}:${hash}`;
 }
 
 export function verifyPassword(password: string, stored: string): boolean {
-  const [salt, hash] = stored.split(":");
+  const parts = stored.split(":");
+  // "s2:salt:hash" = current cost; "salt:hash" = older hashes made with Node's default cost (still accepted).
+  const [salt, hash, options] =
+    parts.length === 3 && parts[0] === "s2" ? [parts[1], parts[2], SCRYPT] : [parts[0], parts[1], {}];
   if (!salt || !hash) return false;
   const expected = Buffer.from(hash, "hex");
-  const actual = scryptSync(password, salt, 64);
+  const actual = scryptSync(password, salt, 64, options);
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
+
+/** Older hashes are upgraded to the current cost the next time that user signs in. */
+export const needsRehash = (stored: string) => !stored.startsWith("s2:");
+
+/** Checked against when an email doesn't exist, so failed sign-ins take the same time either way. */
+export const DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
@@ -95,6 +111,11 @@ export async function ensureAdmin() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
   if (!email || !password) return;
+  if (password.length < 12) {
+    // Refuse to create an admin with a weak password.
+    console.error("ADMIN_PASSWORD in .env.local must be at least 12 characters. Admin account not updated.");
+    return;
+  }
   const key = `${email}\n${password}`;
   const db = await readDb();
   const current = db.users.some((u) => u.email === email && u.role === "admin");

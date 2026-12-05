@@ -40,7 +40,7 @@ export function getImageFiles(form: FormData, field: string): { files: File[]; e
 
 /** Saves images and returns their stored names. Throws a user-facing message on bad files. */
 export async function saveImages(files: File[]): Promise<string[]> {
-  await fs.mkdir(UPLOAD_DIR, { recursive: true });
+  await fs.mkdir(UPLOAD_DIR, { recursive: true, mode: 0o700 });
   const prepared: { name: string; bytes: Buffer }[] = [];
   for (const file of files) {
     const bytes = Buffer.from(await file.arrayBuffer());
@@ -48,7 +48,7 @@ export async function saveImages(files: File[]): Promise<string[]> {
     if (!ext) throw new UploadError(`"${file.name}" is not a JPG, PNG or WebP image.`);
     prepared.push({ name: `${randomUUID()}.${ext}`, bytes });
   }
-  await Promise.all(prepared.map((p) => fs.writeFile(path.join(UPLOAD_DIR, p.name), p.bytes)));
+  await Promise.all(prepared.map((p) => fs.writeFile(path.join(UPLOAD_DIR, p.name), p.bytes, { mode: 0o600 })));
   return prepared.map((p) => p.name);
 }
 

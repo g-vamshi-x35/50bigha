@@ -34,9 +34,10 @@ export async function readDb(): Promise<Database> {
 }
 
 async function writeDb(db: Database) {
-  await fs.mkdir(DATA_DIR, { recursive: true });
+  // Only the server's own user can read or write the data folder and database file.
+  await fs.mkdir(DATA_DIR, { recursive: true, mode: 0o700 });
   const tmp = `${DB_FILE}.${randomUUID()}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(db, null, 2));
+  await fs.writeFile(tmp, JSON.stringify(db, null, 2), { mode: 0o600 });
   await fs.rename(tmp, DB_FILE);
 }
 

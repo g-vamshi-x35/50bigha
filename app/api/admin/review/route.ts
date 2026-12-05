@@ -1,4 +1,4 @@
-import { fail, guard, ok } from "@/lib/api";
+import { fail, guard, ok, readJson } from "@/lib/api";
 import { now, updateDb } from "@/lib/db";
 
 /**
@@ -9,15 +9,15 @@ import { now, updateDb } from "@/lib/db";
 export async function POST(request: Request) {
   const g = await guard(request, ["admin"]);
   if (g.error) return g.error;
-  const body = await request.json().catch(() => null);
+  const body = await readJson(request);
   const kind = String(body?.kind ?? "");
   const id = String(body?.id ?? "");
 
   const found = await updateDb((db) => {
     if (kind === "builder") {
       const b = db.builderProfiles.find((x) => x.userId === id);
-      if (!b || typeof body.verified !== "boolean") return false;
-      b.verified = body.verified;
+      if (!b || typeof body?.verified !== "boolean") return false;
+      b.verified = body.verified as boolean;
       return true;
     }
     const status = body?.status;

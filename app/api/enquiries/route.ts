@@ -1,4 +1,4 @@
-import { fail, isEmail, isPhone, ok, sameOrigin } from "@/lib/api";
+import { clean, fail, isEmail, isPhone, limitByIp, ok, readJson, sameOrigin } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";
 import { newId, now, updateDb } from "@/lib/db";
 
@@ -8,16 +8,18 @@ import { newId, now, updateDb } from "@/lib/db";
  */
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return fail("Request blocked.", 403);
-  const body = await request.json().catch(() => null);
+  const limited = limitByIp(request, "enquiry", 10, 10 * 60_000);
+  if (limited) return limited;
+  const body = await readJson(request);
   if (!body) return fail("Invalid request.");
 
-  const name = String(body.name ?? "").trim().slice(0, 80);
-  const email = String(body.email ?? "").trim().slice(0, 120);
-  const phone = String(body.phone ?? "").trim().slice(0, 20);
-  const message = String(body.message ?? "").trim().slice(0, 2000);
-  const propertyId = body.propertyId ? String(body.propertyId) : null;
-  const builderId = body.builderId ? String(body.builderId) : null;
-  const projectId = body.projectId ? String(body.projectId) : null;
+  const name = clean(body.name, 80);
+  const email = clean(body.email, 120);
+  const phone = clean(body.phone, 20);
+  const message = clean(body.message, 2000);
+  const propertyId = body.propertyId ? clean(body.propertyId, 64) : null;
+  const builderId = body.builderId ? clean(body.builderId, 64) : null;
+  const projectId = body.projectId ? clean(body.projectId, 64) : null;
 
   if (!name) return fail("Please enter your name.");
   if (!isEmail(email)) return fail("Please enter a valid email address.");

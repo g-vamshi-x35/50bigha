@@ -1,11 +1,11 @@
-import { fail, guard, int, isEmail, isPhone, ok, str } from "@/lib/api";
+import { fail, int, isEmail, isPhone, ok, str, uploadGuard } from "@/lib/api";
 import { now, readDb, updateDb } from "@/lib/db";
 import { SERVICE_TYPES } from "@/lib/constants";
 import { deleteImages, getImageFiles, saveImages, UploadError } from "@/lib/uploads";
 
 /** Builder creates or updates their public company profile (multipart, optional logo). */
 export async function PUT(request: Request) {
-  const g = await guard(request, ["builder"]);
+  const g = await uploadGuard(request, ["builder"]);
   if (g.error) return g.error;
 
   const form = await request.formData().catch(() => null);

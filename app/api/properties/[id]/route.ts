@@ -1,4 +1,4 @@
-import { fail, guard, ok } from "@/lib/api";
+import { fail, guard, ok, uploadGuard } from "@/lib/api";
 import { LISTER_ROLES } from "@/lib/constants";
 import { now, readDb, updateDb } from "@/lib/db";
 import { parseListingForm } from "@/lib/listing";
@@ -12,7 +12,7 @@ type Ctx = { params: Promise<{ id: string }> };
  */
 export async function PATCH(request: Request, { params }: Ctx) {
   const { id } = await params;
-  const g = await guard(request, LISTER_ROLES);
+  const g = await uploadGuard(request, LISTER_ROLES);
   if (g.error) return g.error;
 
   const db = await readDb();

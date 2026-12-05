@@ -1,4 +1,4 @@
-import { fail, guard, ok } from "@/lib/api";
+import { fail, guard, ok, uploadGuard } from "@/lib/api";
 import { now, readDb, updateDb } from "@/lib/db";
 import { parseProjectForm } from "@/lib/project";
 import { deleteImages, getImageFiles, MAX_IMAGES, saveImages, UploadError } from "@/lib/uploads";
@@ -8,7 +8,7 @@ type Ctx = { params: Promise<{ id: string }> };
 /** Edit a project; it goes back for admin review. */
 export async function PATCH(request: Request, { params }: Ctx) {
   const { id } = await params;
-  const g = await guard(request, ["builder"]);
+  const g = await uploadGuard(request, ["builder"]);
   if (g.error) return g.error;
 
   const existing = (await readDb()).projects.find((p) => p.id === id);

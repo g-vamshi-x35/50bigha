@@ -1,4 +1,4 @@
-import { fail, guard, ok } from "@/lib/api";
+import { fail, ok, uploadGuard } from "@/lib/api";
 import { LISTER_ROLES } from "@/lib/constants";
 import { newId, now, updateDb } from "@/lib/db";
 import { parseListingForm } from "@/lib/listing";
@@ -6,7 +6,7 @@ import { getImageFiles, MAX_IMAGES, saveImages, UploadError } from "@/lib/upload
 
 /** Owner / seller adds a new listing. It waits for admin approval before going public. */
 export async function POST(request: Request) {
-  const g = await guard(request, LISTER_ROLES);
+  const g = await uploadGuard(request, LISTER_ROLES);
   if (g.error) return g.error;
 
   const form = await request.formData().catch(() => null);

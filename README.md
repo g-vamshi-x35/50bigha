@@ -57,6 +57,27 @@ Back up the `.data/` folder. Serverless hosts such as Vercel don't keep files on
 requests, so to deploy there, move `lib/db.ts` and `lib/uploads.ts` to a hosted database and
 file storage first.
 
+## Security
+
+| Area | What the site does |
+|---|---|
+| Secrets | Only `ADMIN_EMAIL` / `ADMIN_PASSWORD`, in git-ignored `.env.local`, read on the server only. No `NEXT_PUBLIC_` variables, no secrets in git history. |
+| Passwords | scrypt (N=2¹⁵, r=8, p=1) with a random salt per password; 8–128 characters; older hashes upgrade on next sign-in. Admin password must be 12+ characters. |
+| Sessions | 256-bit random token in an `HttpOnly`, `SameSite=Lax`, `Secure` (production) cookie; only its SHA-256 is stored. Logout and password changes end sessions on the server. |
+| Access control | Every API route and dashboard page checks the session and role on the server (`guard` / `requireUser`); `proxy.ts` also sends signed-out visitors away from `/dashboard`. Admins can't be created by sign-up. |
+| XSS | React escapes all output; a per-request nonce CSP (`proxy.ts`) blocks any injected script or inline handler. User text is cleaned of control/invisible characters. Website links must be `http(s)://`. |
+| CSRF / CORS | API writes must come from this site (`Origin` and `Sec-Fetch-Site` checked). No `Access-Control-Allow-Origin` is ever sent. |
+| Rate limits | Sign-in: 8 failures per account and 20 per IP per 15 min; sign-up 10/hour/IP; enquiries 10 and newsletter 5 per 10 min/IP; uploads 60/hour/account; account changes 10/15 min. |
+| Uploads | Real image type checked from the file bytes (JPG/PNG/WebP), 5 MB each, 10 per listing, 55 MB per request; random file names; served with `nosniff` and a sandbox CSP. |
+| Headers | CSP, HSTS (production), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP/CORP; `X-Powered-By` removed; API responses `no-store`. |
+| Data | `.data/` (database + photos) is outside `public/`, git-ignored, and created with owner-only permissions (700 / 600). |
+| Debug | No source maps in production; errors return short messages without stack traces. |
+
+**When you deploy:** run behind HTTPS, and behind a host or proxy that sets `X-Forwarded-For`
+(Vercel, Nginx, Cloudflare), so per-IP limits see the real visitor. The rate-limit counters live in
+memory, so they reset on restart and aren't shared between servers. If you run several servers,
+move them to a shared store such as Redis.
+
 ## Design system
 
 Inspired by the Framer "Ambience" template: large photo heroes, thin display headings,

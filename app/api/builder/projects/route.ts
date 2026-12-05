@@ -1,11 +1,11 @@
-import { fail, guard, ok } from "@/lib/api";
+import { fail, ok, uploadGuard } from "@/lib/api";
 import { newId, now, readDb, updateDb } from "@/lib/db";
 import { parseProjectForm } from "@/lib/project";
 import { getImageFiles, MAX_IMAGES, saveImages, UploadError } from "@/lib/uploads";
 
 /** Builder adds a past or current project. It waits for admin approval before going public. */
 export async function POST(request: Request) {
-  const g = await guard(request, ["builder"]);
+  const g = await uploadGuard(request, ["builder"]);
   if (g.error) return g.error;
 
   const db = await readDb();
