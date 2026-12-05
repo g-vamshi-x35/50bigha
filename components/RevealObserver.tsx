@@ -19,7 +19,8 @@ export default function RevealObserver() {
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
-          if (e.isIntersecting) {
+          // Also show anything already scrolled past (e.g. the visitor scrolled before the page finished loading).
+          if (e.isIntersecting || e.boundingClientRect.top < 0) {
             e.target.classList.add("is-visible");
             io.unobserve(e.target);
           }
