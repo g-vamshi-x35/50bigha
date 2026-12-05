@@ -137,4 +137,6 @@ export interface Database {
   enquiries: Enquiry[];
   favorites: Favorite[];
   subscribers: Subscriber[];
+  /** Salted hash of the ADMIN_EMAIL + ADMIN_PASSWORD last applied, so a change in .env.local is noticed. */
+  adminKey?: string;
 }

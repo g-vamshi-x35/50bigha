@@ -39,6 +39,10 @@ Anyone can sign up as Buyer, Owner, Seller or Builder at `/signup`.
 The **admin** account can't be created by signing up: it comes from `ADMIN_EMAIL` and
 `ADMIN_PASSWORD` in `.env.local` and is created the first time you sign in with them at `/login`.
 
+To change the admin email or password, edit those two lines in `.env.local`, restart the site
+(`npm run dev`) and sign in with the new values. The old admin login stops working and anyone signed in
+with it is signed out.
+
 New and edited listings/projects stay hidden ("Waiting for review") until the admin approves them.
 
 ## Where data is stored

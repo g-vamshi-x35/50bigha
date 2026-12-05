@@ -82,32 +82,51 @@ export async function requireUser(roles?: Role[]): Promise<PublicUser> {
 }
 
 /**
- * Makes sure the admin account named in ADMIN_EMAIL / ADMIN_PASSWORD exists.
+ * Keeps the admin account in line with ADMIN_EMAIL / ADMIN_PASSWORD in .env.local.
  * Admins can't sign up through the website — this is the only way to create one.
+ *
+ * Runs on every sign-in, but only changes anything when those two values are new or have changed:
+ * - the account with ADMIN_EMAIL becomes the admin and gets ADMIN_PASSWORD (created if missing);
+ * - any older admin account with a different email is locked (no admin rights, unknown password);
+ * - everyone affected is signed out.
+ * A password the admin later sets from the dashboard is kept until .env.local changes again.
  */
 export async function ensureAdmin() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
   if (!email || !password) return;
+  const key = `${email}\n${password}`;
   const db = await readDb();
-  if (db.users.some((u) => u.email === email && u.role === "admin")) return;
+  const current = db.users.some((u) => u.email === email && u.role === "admin");
+  if (current && db.adminKey && verifyPassword(key, db.adminKey)) return;
+
   await updateDb((d) => {
+    const affected = new Set<string>();
+    for (const u of d.users) {
+      if (u.role === "admin" && u.email !== email) {
+        // Lock the old admin login: no role rights and a random password nobody knows.
+        u.role = "buyer";
+        u.passwordHash = hashPassword(randomBytes(32).toString("hex"));
+        affected.add(u.id);
+      }
+    }
     const existing = d.users.find((u) => u.email === email);
     if (existing) {
-      // Take over the account and sign out anyone who was using it before it became admin.
       existing.role = "admin";
       existing.passwordHash = hashPassword(password);
-      d.sessions = d.sessions.filter((s) => s.userId !== existing.id);
-      return;
+      affected.add(existing.id);
+    } else {
+      d.users.push({
+        id: newId(),
+        name: "Admin",
+        email,
+        phone: "",
+        role: "admin",
+        passwordHash: hashPassword(password),
+        createdAt: now(),
+      });
     }
-    d.users.push({
-      id: newId(),
-      name: "Admin",
-      email,
-      phone: "",
-      role: "admin",
-      passwordHash: hashPassword(password),
-      createdAt: now(),
-    });
+    d.sessions = d.sessions.filter((s) => !affected.has(s.userId));
+    d.adminKey = hashPassword(key);
   });
 }
