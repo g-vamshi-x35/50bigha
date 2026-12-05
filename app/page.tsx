@@ -54,7 +54,7 @@ const reasons = [
 ];
 
 const steps = [
-  { icon: UserPlus, title: "Create a free account", text: "Choose Owner, Seller, Buyer or Builder / Services." },
+  { icon: UserPlus, title: "Create a free account", text: "Choose Buyer, Seller or Builder / Services." },
   { icon: Camera, title: "Add details & photos", text: "Price, area, location and up to 10 real photos." },
   { icon: BadgeCheck, title: "We verify it", text: "Our team checks the listing, usually within 2–3 working days." },
   { icon: MessageSquare, title: "Get enquiries", text: "Buyers and tenants contact you directly from your listing." },

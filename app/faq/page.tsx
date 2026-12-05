@@ -32,7 +32,7 @@ const faqs: { topic: string; items: { q: string; a: string }[] }[] = [
     items: [
       {
         q: "Is listing my property free?",
-        a: "Yes. Create an Owner or Seller account and add your property with up to 10 photos — there is no charge.",
+        a: "Yes. Create a Seller account and add your property with up to 10 photos — there is no charge.",
       },
       {
         q: "Why isn't my listing showing yet?",
@@ -43,8 +43,8 @@ const faqs: { topic: string; items: { q: string; a: string }[] }[] = [
         a: "Yes. From your dashboard you can edit details and photos, mark it as sold / rented, or delete it. Edited listings are checked again before going live.",
       },
       {
-        q: "What's the difference between Owner and Seller accounts?",
-        a: "Owners list property they own. Sellers (such as agents) list property on behalf of owners. Both work the same way.",
+        q: "Which account do I need to list a property?",
+        a: "A Seller account — whether it's your own property or one you manage for someone else, such as an agent.",
       },
     ],
   },

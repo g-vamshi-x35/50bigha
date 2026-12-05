@@ -35,14 +35,17 @@ export const ROLE_LABELS: Record<Role, string> = {
   admin: "Admin",
 };
 
+/**
+ * Account types offered at sign-up. "Owner" is not offered: the site owner signs in as admin.
+ * Owner accounts created earlier keep working.
+ */
 export const SIGNUP_ROLES: { value: SignupRole; label: string; hint: string }[] = [
   { value: "buyer", label: "Buyer", hint: "Find, save and enquire about properties" },
-  { value: "owner", label: "Owner", hint: "List your own property for sale or rent" },
-  { value: "seller", label: "Seller", hint: "Sell or rent out properties you manage" },
+  { value: "seller", label: "Seller", hint: "Sell or rent out your property, or properties you manage" },
   { value: "builder", label: "Builder / services", hint: "Builders, contractors, architects & other property services" },
 ];
 
-/** Roles that can add property listings. */
+/** Roles that can add property listings ("owner" only for accounts created before sign-up dropped it). */
 export const LISTER_ROLES: Role[] = ["owner", "seller"];
 
 /** Services a builder / service account can offer. */

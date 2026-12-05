@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 const steps = [
-  { icon: UserPlus, title: "Create a free account", text: "Choose Owner if it's your property, or Seller if you manage it for someone." },
+  { icon: UserPlus, title: "Create a free account", text: "Choose Seller — for your own property or one you manage." },
   { icon: ClipboardList, title: "Add the details", text: "Price, area, type, location, bedrooms, facing and amenities." },
   { icon: Camera, title: "Upload photos", text: "Up to 10 real photos — front, rooms, kitchen, bathroom and road." },
   { icon: BadgeCheck, title: "We check it", text: "Our team verifies the listing, usually within 2–3 working days." },
@@ -48,15 +48,15 @@ export default async function SellPage() {
           ) : user ? (
             <p className="max-w-xl rounded-2xl border border-white/20 bg-white/10 p-4 text-sm text-white/85 backdrop-blur-sm">
               You&apos;re signed in with a {user.role} account, which can&apos;t add property listings. To list a
-              property, create a separate Owner or Seller account.
+              property, create a separate Seller account.
             </p>
           ) : (
             <>
-              <Link href="/signup?role=owner" className="btn btn-light">
-                I&apos;m the owner
+              <Link href="/signup?role=seller" className="btn btn-light">
+                Create a seller account
               </Link>
-              <Link href="/signup?role=seller" className="btn btn-ghost-light">
-                I&apos;m a seller / agent
+              <Link href="/contact" className="btn btn-ghost-light">
+                Talk to our team
               </Link>
             </>
           )}

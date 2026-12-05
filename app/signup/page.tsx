@@ -15,7 +15,9 @@ export default async function SignupPage({
 }) {
   if (await getCurrentUser()) redirect("/dashboard");
   const { role } = await searchParams;
-  const initialRole: SignupRole = SIGNUP_ROLES.find((r) => r.value === role)?.value ?? "buyer";
+  // Old "?role=owner" links open the Seller option.
+  const wanted = role === "owner" ? "seller" : role;
+  const initialRole: SignupRole = SIGNUP_ROLES.find((r) => r.value === wanted)?.value ?? "buyer";
 
   return (
     <AuthLayout eyebrow="Join free" title="Create your account">

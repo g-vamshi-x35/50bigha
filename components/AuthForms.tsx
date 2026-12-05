@@ -103,7 +103,7 @@ export function SignupForm({ initialRole }: { initialRole: SignupRole }) {
           {SIGNUP_ROLES.map((r) => (
             <label
               key={r.value}
-              className={`cursor-pointer rounded-xl border p-3 transition-colors ${
+              className={`cursor-pointer rounded-xl border p-3 transition-colors sm:last:odd:col-span-2 ${
                 form.role === r.value ? "border-forest bg-sage-soft" : "border-line bg-white hover:border-moss/50"
               }`}
             >
