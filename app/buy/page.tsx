@@ -1,14 +1,22 @@
-import PropertyListing, { LAND_FIRST } from "@/components/PropertyListing";
+import type { Metadata } from "next";
+import PropertyResults, { type SearchParams } from "@/components/PropertyResults";
+import { IMAGES } from "@/lib/images";
 
-export default function BuyPage() {
+export const metadata: Metadata = {
+  title: "Houses & property for sale",
+  description: "Houses, flats, villas, plots and land for sale in Raipur, listed by owners and verified by 50 Bigha.",
+};
+
+export default function BuyPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <PropertyListing
-      initialPurpose="buy"
-      lockPurpose
-      categoryOrder={LAND_FIRST}
-      eyebrow="Buy"
-      heading="Land and property to buy, across India"
-      intro="From plots and farmland to houses and commercial spaces — every listing is site-verified before it goes live."
+    <PropertyResults
+      searchParams={searchParams}
+      fixedPurpose="sale"
+      action="/buy"
+      eyebrow="Houses & properties"
+      title="Find a home to call your own"
+      text="Houses, flats and villas for sale — listed by owners and sellers, verified by our team."
+      image={IMAGES.houseModern}
     />
   );
 }

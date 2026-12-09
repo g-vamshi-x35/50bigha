@@ -1,25 +1,25 @@
 import Image from "next/image";
 import Link from "next/link";
-import { InstagramIcon, LinkedinIcon, XIcon } from "./SocialIcons";
+import { Mail, MapPin, Phone } from "lucide-react";
 import NewsletterForm from "./NewsletterForm";
+import { BUSINESS } from "@/lib/constants";
 
 const columns = [
   {
-    title: "Navigation",
+    title: "Explore",
     links: [
-      { label: "Buy", href: "/buy" },
-      { label: "Rent", href: "/rent" },
-      { label: "Sell", href: "/sell" },
+      { label: "Land & plots", href: "/land" },
+      { label: "Houses for sale", href: "/buy" },
+      { label: "Rentals & PG", href: "/rent" },
       { label: "All properties", href: "/properties" },
     ],
   },
   {
-    title: "Discover",
+    title: "Services",
     links: [
-      { label: "Builders", href: "/builders" },
-      { label: "Engineers", href: "/engineers" },
-      { label: "Projects", href: "/projects" },
-      { label: "Blog", href: "/blog" },
+      { label: "Builders & services", href: "/builders" },
+      { label: "List your property", href: "/sell" },
+      { label: "Join as a builder", href: "/signup?role=builder" },
     ],
   },
   {
@@ -28,57 +28,55 @@ const columns = [
       { label: "About us", href: "/about" },
       { label: "FAQ", href: "/faq" },
       { label: "Contact", href: "/contact" },
-    ],
-  },
-  {
-    title: "Legal",
-    links: [
-      { label: "Privacy policy", href: "/contact" },
-      { label: "Terms of use", href: "/contact" },
+      { label: "Sign in", href: "/login" },
     ],
   },
 ];
 
 export default function Footer() {
   return (
-    <footer className="relative border-t border-ivory/10 bg-ink pt-20">
-      <div className="grain" />
-      <div className="relative mx-auto max-w-6xl px-6">
-        <div className="grid gap-14 pb-16 lg:grid-cols-[1.1fr_2.2fr]">
-          <div>
-            <Link href="/" className="flex items-center gap-2.5">
-              <span className="relative h-9 w-9 overflow-hidden rounded-full ring-1 ring-gold/40">
-                <Image src="/brand/icon.png" alt="" fill sizes="36px" className="object-cover" />
-              </span>
-              <span className="font-display text-xl text-ivory">50 Bigha</span>
-            </Link>
-            <p className="mt-5 max-w-xs font-body text-sm leading-relaxed text-ivory/50">
-              India&apos;s trusted real estate marketplace — find, build, rent, and invest, all in
-              one verified platform.
-            </p>
-            <div className="mt-8">
-              <p className="mb-3 font-body text-[11px] uppercase tracking-[0.25em] text-ivory/40">
-                Stay updated
-              </p>
-              <NewsletterForm />
-            </div>
-          </div>
+    <footer className="border-t border-line bg-cream text-ink">
+      <div className="page grid gap-14 py-16 lg:grid-cols-[1fr_1.6fr] lg:gap-20 lg:py-20">
+        <div>
+          <Link href="/" className="flex items-center gap-3" aria-label="50 Bigha home">
+            <span className="relative h-11 w-11 overflow-hidden rounded-full">
+              <Image src="/brand/icon.png" alt="" fill sizes="44px" className="object-cover" />
+            </span>
+            <span className="text-xl font-bold tracking-[0.18em]">50 BIGHA</span>
+          </Link>
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
+            Land, homes, rentals and trusted builders in Raipur — every listing checked by our team
+            before it goes live.
+          </p>
+          <ul className="mt-7 space-y-3 text-sm text-slate">
+            <li>
+              <a href={BUSINESS.phoneHref} className="inline-flex items-center gap-2.5 hover:text-forest">
+                <Phone size={15} className="shrink-0 text-moss" /> {BUSINESS.phone}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${BUSINESS.email}`} className="inline-flex items-center gap-2.5 hover:text-forest">
+                <Mail size={15} className="shrink-0 text-moss" /> {BUSINESS.email}
+              </a>
+            </li>
+            <li>
+              <a href={BUSINESS.mapUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 hover:text-forest">
+                <MapPin size={15} className="shrink-0 text-moss" /> {BUSINESS.address}
+              </a>
+            </li>
+          </ul>
+        </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+        <div>
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
             {columns.map((col) => (
               <div key={col.title}>
-                <p className="mb-4 font-body text-[11px] uppercase tracking-[0.25em] text-gold">
-                  {col.title}
-                </p>
-                <ul className="space-y-3">
-                  {col.links.map((link) => (
-                    <li key={link.label}>
-                      <Link
-                        href={link.href}
-                        data-cursor="Go"
-                        className="font-body text-sm text-ivory/60 transition-colors hover:text-ivory"
-                      >
-                        {link.label}
+                <p className="text-sm font-semibold">{col.title}</p>
+                <ul className="mt-4 space-y-3">
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      <Link href={l.href} className="text-sm text-muted transition-colors hover:text-forest">
+                        {l.label}
                       </Link>
                     </li>
                   ))}
@@ -86,26 +84,20 @@ export default function Footer() {
               </div>
             ))}
           </div>
-        </div>
-
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-ivory/10 py-8 sm:flex-row">
-          <p className="font-body text-xs text-ivory/40">
-            © {new Date().getFullYear()} 50 Bigha Real Estate. All rights reserved.
-          </p>
-          <div className="flex items-center gap-3">
-            {[InstagramIcon, LinkedinIcon, XIcon].map((Icon, i) => (
-              <a
-                key={i}
-                href="#"
-                data-cursor="Follow"
-                aria-label="Social link"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/15 text-ivory/60 transition-colors hover:border-gold hover:text-gold"
-              >
-                <Icon size={15} />
-              </a>
-            ))}
+          <div className="mt-12 flex flex-col gap-4 border-t border-line pt-8 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="text-sm font-semibold">New listings in your inbox</p>
+              <p className="mt-1 text-xs text-muted">One short email when new verified properties go live.</p>
+            </div>
+            <div className="w-full md:max-w-sm">
+              <NewsletterForm />
+            </div>
           </div>
         </div>
+      </div>
+      <div className="page flex flex-col gap-2 border-t border-line py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <p>© {new Date().getFullYear()} 50 Bigha Real Estate. All rights reserved.</p>
+        <p>Building trust, creating futures · Raipur, Chhattisgarh</p>
       </div>
     </footer>
   );

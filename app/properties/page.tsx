@@ -1,12 +1,21 @@
-import PropertyListing from "@/components/PropertyListing";
+import type { Metadata } from "next";
+import PropertyResults, { type SearchParams } from "@/components/PropertyResults";
+import { IMAGES } from "@/lib/images";
 
-export default function PropertiesPage() {
+export const metadata: Metadata = {
+  title: "All properties",
+  description: "Browse verified land, homes, rentals and commercial property in Raipur.",
+};
+
+export default function PropertiesPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <PropertyListing
-      initialPurpose="all"
+    <PropertyResults
+      searchParams={searchParams}
+      action="/properties"
       eyebrow="All listings"
-      heading="Properties across India"
-      intro="Filter by purpose and category to find verified houses, apartments, plots, and land currently listed on 50 Bigha."
+      title="Every property, one place"
+      text="Land, homes, rentals and commercial spaces in Raipur — each listing checked by our team before it goes live."
+      image={IMAGES.interiorWide}
     />
   );
 }

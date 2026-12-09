@@ -1,71 +1,121 @@
-"use client";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { BadgeCheck, Camera, Check, ClipboardList, MessageSquare, UserPlus } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
+import SectionHeading from "@/components/SectionHeading";
+import { getCurrentUser } from "@/lib/auth";
+import { LISTER_ROLES } from "@/lib/constants";
+import { IMAGES } from "@/lib/images";
 
-import { CheckCircle2, ClipboardCheck, ImagePlus, LogIn, ShieldCheck } from "lucide-react";
-import EyebrowBadge from "@/components/EyebrowBadge";
-import WordReveal from "@/components/WordReveal";
-import ListPropertyForm from "@/components/ListPropertyForm";
+export const metadata: Metadata = {
+  title: "List your property free",
+  description: "Sell or rent out your house, flat, plot or land in Raipur. Listing on 50 Bigha is free.",
+};
 
 const steps = [
-  { icon: LogIn, title: "Create an account", body: "Sign up as a seller in under a minute." },
-  {
-    icon: ClipboardCheck,
-    title: "Add property details",
-    body: "Price, area, category, and location.",
-  },
-  { icon: ImagePlus, title: "Upload photos", body: "At least 6 photos — we'll guide you on angles." },
-  {
-    icon: ShieldCheck,
-    title: "Admin verification",
-    body: "Our team checks documents and ownership.",
-  },
-  { icon: CheckCircle2, title: "Go live", body: "Your listing reaches verified buyers." },
+  { icon: UserPlus, title: "Create a free account", text: "Choose Seller — for your own property or one you manage." },
+  { icon: ClipboardList, title: "Add the details", text: "Price, area, type, location, bedrooms, facing and amenities." },
+  { icon: Camera, title: "Upload photos", text: "Up to 10 real photos — front, rooms, kitchen, bathroom and road." },
+  { icon: BadgeCheck, title: "We check it", text: "Our team verifies the listing, usually within 2–3 working days." },
+  { icon: MessageSquare, title: "Get enquiries", text: "Buyers and tenants message you; replies are in your dashboard." },
 ];
 
-export default function SellPage() {
+const rules = [
+  "Only list property you own or are authorised to sell or rent out.",
+  "Use real photos of the actual property.",
+  "Give the correct price, area and location.",
+  "Fake or misleading listings are removed.",
+];
+
+export default async function SellPage() {
+  const user = await getCurrentUser();
+  const canList = !!user && LISTER_ROLES.includes(user.role);
+
   return (
-    <div className="pb-28 pt-40 sm:pt-44">
-      <div className="mx-auto max-w-6xl px-6">
-        <EyebrowBadge label="Sell with 50 Bigha" />
-        <WordReveal
-          as="h1"
-          text="List your property, reach verified buyers"
-          className="mt-6 max-w-3xl font-display text-4xl leading-[1.05] text-ivory sm:text-6xl"
-        />
-        <p className="mt-6 max-w-2xl font-body text-base leading-relaxed text-ivory/60 sm:text-lg">
-          Listing is free. Every submission is verified by our team before it goes live, so buyers
-          trust what they see — and you only hear from serious enquiries.
-        </p>
-
-        <div className="mt-16 grid grid-cols-2 gap-6 sm:grid-cols-5">
-          {steps.map((step, i) => (
-            <div key={step.title} className="text-center sm:text-left">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-gold/30 text-gold sm:mx-0">
-                <step.icon size={18} strokeWidth={1.75} />
-              </div>
-              <p className="mt-3 font-body text-[11px] uppercase tracking-[0.1em] text-ivory/40">
-                Step {i + 1}
-              </p>
-              <h3 className="mt-1 font-display text-base text-ivory sm:text-lg">{step.title}</h3>
-              <p className="mt-1 font-body text-xs leading-relaxed text-ivory/55">{step.body}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-24 grid gap-12 lg:grid-cols-[1fr_1.4fr]">
-          <div>
-            <h2 className="font-display text-3xl text-ivory sm:text-4xl">
-              Get started — no account needed yet
-            </h2>
-            <p className="mt-4 font-body text-sm leading-relaxed text-ivory/60 sm:text-base">
-              Tell us about your property below. Our team will reach out to walk you through
-              creating a seller account, verifying documents, and getting your listing live.
+    <>
+      <PageHeader
+        eyebrow="Sell or rent out"
+        title="List your property — free"
+        text="Reach buyers and tenants across Raipur. Your listing goes live with your photos as soon as our team has checked it."
+        image={IMAGES.housePool}
+      >
+        <div className="mt-8 flex flex-wrap gap-3">
+          {canList ? (
+            <Link href="/dashboard/listings/new" className="btn btn-light">
+              Add a property
+            </Link>
+          ) : user ? (
+            <p className="max-w-xl rounded-2xl border border-white/20 bg-white/10 p-4 text-sm text-white/85 backdrop-blur-sm">
+              You&apos;re signed in with a {user.role} account, which can&apos;t add property listings. To list a
+              property, create a separate Seller account.
             </p>
+          ) : (
+            <>
+              <Link href="/signup?role=seller" className="btn btn-light">
+                Create a seller account
+              </Link>
+              <Link href="/contact" className="btn btn-ghost-light">
+                Talk to our team
+              </Link>
+            </>
+          )}
+        </div>
+        {!user && (
+          <p className="mt-5 text-sm text-white/75">
+            Already have an account?{" "}
+            <Link href="/login" className="font-semibold text-white underline underline-offset-4">
+              Sign in
+            </Link>
+          </p>
+        )}
+      </PageHeader>
+
+      <section className="section page">
+        <SectionHeading eyebrow="How it works" title="Five simple steps" align="center" />
+        <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
+          {steps.map((s, i) => (
+            <li key={s.title} className="border-t border-ink/80 pt-6" data-reveal style={{ "--reveal-delay": `${i * 80}ms` } as React.CSSProperties}>
+              <span className="text-4xl font-extralight tracking-tight text-moss">0{i + 1}</span>
+              <h3 className="mt-4 flex items-center gap-2 text-base text-ink">
+                <s.icon size={17} className="text-moss" /> {s.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="section bg-sand">
+        <div className="page grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)]" data-reveal>
+            <Image src={IMAGES.houseModern} alt="Modern two-storey house" fill placeholder="blur" sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
           </div>
-          <div className="rounded-[1.5rem] border border-ivory/10 bg-surface p-7 sm:p-10">
-            <ListPropertyForm />
+          <div>
+            <SectionHeading eyebrow="Our listing rules" title="Honest listings, every time" />
+            <ul className="mt-8 space-y-4" data-reveal>
+              {rules.map((r) => (
+                <li key={r} className="flex items-start gap-3 text-slate">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-forest text-white">
+                    <Check size={14} />
+                  </span>
+                  {r}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-10 rounded-[var(--radius-card)] border border-line bg-white p-6" data-reveal>
+              <h3 className="text-lg text-ink">Are you a builder or service provider?</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                Builders, contractors, architects and interior designers get a company page with
+                their experience, services and project photos.
+              </p>
+              <Link href="/signup?role=builder" className="link-arrow mt-4">
+                Join as builder / service
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }
