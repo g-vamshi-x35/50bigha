@@ -8,6 +8,7 @@ export default function SearchBar({
   showPurpose = true,
   withSort = false,
   groups,
+  compact = false,
 }: {
   action?: string;
   values?: { q?: string; purpose?: string; category?: string; sort?: string };
@@ -15,18 +16,20 @@ export default function SearchBar({
   withSort?: boolean;
   /** Limit the property-type list to these category groups. */
   groups?: string[];
+  /** Smaller version for the homepage hero. */
+  compact?: boolean;
 }) {
   const shownGroups = groups ? CATEGORY_GROUPS.filter((g) => groups.includes(g.key)) : CATEGORY_GROUPS;
-  const field = "flex min-w-0 flex-col gap-0.5 px-4 py-2.5 md:py-1.5";
-  const caption = "text-[11px] font-semibold uppercase tracking-[0.14em] text-muted";
-  const control = "w-full bg-transparent text-[15px] text-ink focus:outline-none";
+  const field = `flex min-w-0 flex-col gap-0.5 px-4 ${compact ? "py-2 md:py-1" : "py-2.5 md:py-1.5"}`;
+  const caption = `${compact ? "text-[10px]" : "text-[11px]"} font-semibold uppercase tracking-[0.14em] text-muted`;
+  const control = `w-full bg-transparent ${compact ? "text-sm" : "text-[15px]"} text-ink focus:outline-none`;
 
   return (
     <form
       action={action}
       method="get"
       role="search"
-      className="grid gap-1 rounded-[22px] bg-white p-2 text-left shadow-[var(--shadow-soft)] md:flex md:items-center md:divide-x md:divide-line md:rounded-full"
+      className={`grid gap-1 rounded-[22px] bg-white ${compact ? "p-1.5" : "p-2"} text-left shadow-[var(--shadow-soft)] md:flex md:items-center md:divide-x md:divide-line md:rounded-full`}
     >
       <div className={`${field} md:flex-[1.6]`}>
         <label htmlFor="q" className={caption}>
@@ -83,7 +86,7 @@ export default function SearchBar({
         </div>
       )}
       <div className="p-1 md:border-none! md:pl-2">
-        <button type="submit" className="btn btn-primary w-full md:h-12 md:w-auto md:px-6">
+        <button type="submit" className={`btn btn-primary w-full md:w-auto ${compact ? "md:h-10 md:px-5 text-sm" : "md:h-12 md:px-6"}`}>
           <Search size={16} /> Search
         </button>
       </div>

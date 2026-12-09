@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight, Manrope, Playfair_Display } from "next/font/google";
+import { Manrope, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -13,12 +13,6 @@ const playfair = Playfair_Display({
   subsets: ["latin"],
 });
 
-// Homepage hero title only: bold, tightly spaced sans.
-const interTight = Inter_Tight({
-  variable: "--font-inter-tight",
-  subsets: ["latin"],
-  weight: "600",
-});
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -50,7 +44,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const user = await getCurrentUser();
 
   return (
-    <html lang="en-IN" className={`${playfair.variable} ${interTight.variable} ${manrope.variable}`}>
+    <html lang="en-IN" className={`${playfair.variable} ${manrope.variable}`}>
       <body className="flex min-h-screen flex-col">
         <a
           href="#main"
