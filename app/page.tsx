@@ -132,7 +132,7 @@ export default async function HomePage() {
           <p className="rise eyebrow text-white/85">
             Raipur · Chhattisgarh
           </p>
-          <h1 className="rise hero-title mx-auto mt-5 text-[40px] sm:text-[min(6.4vw,96px)]" style={delay(1)}>
+          <h1 className="rise hero-title mx-auto mt-5 text-[40px] sm:text-[min(5.6vw,82px)]" style={delay(1)}>
             {/* Two lines from tablet width up; phones wrap naturally. */}
             <span className="sm:block sm:whitespace-nowrap">Find land, homes &amp;</span>{" "}
             <span className="sm:block sm:whitespace-nowrap">the people who build them</span>
@@ -141,8 +141,8 @@ export default async function HomePage() {
             Verified plots, houses, rentals and trusted builders — listed by real owners, checked by
             our team.
           </p>
-          <div className="rise mx-auto mt-10 max-w-4xl" style={delay(3)}>
-            <SearchBar />
+          <div className="rise mx-auto mt-14 max-w-3xl sm:mt-16" style={delay(3)}>
+            <SearchBar compact />
           </div>
           <div className="rise mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-white/75" style={delay(4)}>
             <span className="flex items-center gap-1.5">
