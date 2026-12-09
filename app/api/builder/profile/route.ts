@@ -1,7 +1,7 @@
 import { fail, int, isEmail, isPhone, ok, str, uploadGuard } from "@/lib/api";
 import { now, readDb, updateDb } from "@/lib/db";
 import { SERVICE_TYPES } from "@/lib/constants";
-import { deleteImages, getImageFiles, saveImages, UploadError } from "@/lib/uploads";
+import { BAD_UPLOAD, claimUploads, deleteImages, uploadNames } from "@/lib/uploads";
 
 /** Builder creates or updates their public company profile (multipart, optional logo). */
 export async function PUT(request: Request) {
@@ -34,25 +34,19 @@ export async function PUT(request: Request) {
     return fail("Website must start with http:// or https://");
   }
 
-  const { files, error } = getImageFiles(form, "logo");
-  if (error) return fail(error);
-  let newLogo: string | null = null;
-  try {
-    if (files[0]) [newLogo] = await saveImages([files[0]]);
-  } catch (e) {
-    if (e instanceof UploadError) return fail(e.message);
-    throw e;
-  }
-
+  const newLogo = uploadNames(form, "newLogo")[0] ?? null;
   const previous = (await readDb()).builderProfiles.find((b) => b.userId === g.user.id);
   const logo = newLogo ?? (removeLogo ? null : previous?.logo ?? null);
 
-  await updateDb((db) => {
+  const saved = await updateDb((db) => {
+    if (newLogo && !claimUploads(db, g.user.id, [newLogo])) return false;
     const fields = { companyName, about, experienceYears, services, city, phone, email, website, logo, updatedAt: now() };
     const p = db.builderProfiles.find((b) => b.userId === g.user.id);
     if (p) Object.assign(p, fields);
     else db.builderProfiles.push({ userId: g.user.id, verified: false, ...fields });
+    return true;
   });
+  if (!saved) return fail(BAD_UPLOAD);
   if (previous?.logo && previous.logo !== logo) await deleteImages([previous.logo]);
   return ok();
 }

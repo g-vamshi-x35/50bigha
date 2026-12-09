@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import ImagePicker, { useImagePicker } from "./ImagePicker";
+import ImagePicker, { uploadPickedImages, useImagePicker } from "./ImagePicker";
 import { sendForm } from "@/lib/client";
 import { SERVICE_TYPES } from "@/lib/constants";
 import type { BuilderProfile } from "@/types";
@@ -20,9 +20,15 @@ export default function CompanyForm({ initial }: { initial: Initial }) {
     e.preventDefault();
     setError("");
     const fd = new FormData(e.currentTarget);
-    if (picker.files[0]) fd.append("logo", picker.files[0]);
-    else if (initial.logo && picker.keep.length === 0) fd.append("removeLogo", "on");
+    if (!picker.files[0] && initial.logo && picker.keep.length === 0) fd.append("removeLogo", "on");
     setBusy(true);
+    // Upload a new logo first (only the new file; the kept logo needs no field).
+    const uploadError = await uploadPickedImages(fd, { ...picker, keep: [] }, { field: "newLogo" });
+    if (uploadError) {
+      setError(uploadError);
+      setBusy(false);
+      return;
+    }
     const res = await sendForm("/api/builder/profile", fd, "PUT");
     if (res.error) {
       setError(res.error);

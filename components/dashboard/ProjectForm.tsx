@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import ImagePicker, { appendImages, useImagePicker } from "./ImagePicker";
+import ImagePicker, { uploadPickedImages, useImagePicker } from "./ImagePicker";
 import { sendForm } from "@/lib/client";
 import { STAGE_LABELS } from "@/lib/constants";
 import type { BuilderProject } from "@/types";
@@ -12,6 +12,7 @@ export default function ProjectForm({ initial, projectId }: { initial?: BuilderP
   const router = useRouter();
   const picker = useImagePicker(initial?.images ?? []);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -22,8 +23,15 @@ export default function ProjectForm({ initial, projectId }: { initial?: BuilderP
       return;
     }
     const fd = new FormData(e.currentTarget);
-    appendImages(fd, picker);
     setBusy(true);
+    const uploadError = await uploadPickedImages(fd, picker, {
+      onProgress: (done, total) => setProgress(total && done < total ? `Uploading photo ${done + 1} of ${total}…` : ""),
+    });
+    if (uploadError) {
+      setError(uploadError);
+      setBusy(false);
+      return;
+    }
     const res = projectId
       ? await sendForm(`/api/builder/projects/${projectId}`, fd, "PATCH")
       : await sendForm("/api/builder/projects", fd);
@@ -96,7 +104,7 @@ export default function ProjectForm({ initial, projectId }: { initial?: BuilderP
         </p>
       )}
       <button type="submit" disabled={busy} className="btn btn-primary">
-        {busy ? "Saving…" : projectId ? "Save & send for review" : "Submit for review"}
+        {busy ? progress || "Saving…" : projectId ? "Save & send for review" : "Submit for review"}
       </button>
     </form>
   );

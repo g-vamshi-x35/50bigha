@@ -128,6 +128,12 @@ export interface Subscriber {
   createdAt: string;
 }
 
+export interface PendingUpload {
+  name: string;
+  userId: string;
+  createdAt: string;
+}
+
 export interface Database {
   users: User[];
   sessions: Session[];
@@ -137,6 +143,8 @@ export interface Database {
   enquiries: Enquiry[];
   favorites: Favorite[];
   subscribers: Subscriber[];
+  /** Photos uploaded but not yet attached to a listing, project or logo (cleared after 24 hours). */
+  pendingUploads: PendingUpload[];
   /** Salted hash of the ADMIN_EMAIL + ADMIN_PASSWORD last applied, so a change in .env.local is noticed. */
   adminKey?: string;
 }

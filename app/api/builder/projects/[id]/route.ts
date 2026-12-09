@@ -1,7 +1,7 @@
 import { fail, guard, ok, uploadGuard } from "@/lib/api";
 import { now, readDb, updateDb } from "@/lib/db";
 import { parseProjectForm } from "@/lib/project";
-import { deleteImages, getImageFiles, MAX_IMAGES, saveImages, UploadError } from "@/lib/uploads";
+import { BAD_UPLOAD, claimUploads, deleteImages, MAX_IMAGES, uploadNames } from "@/lib/uploads";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -23,23 +23,17 @@ export async function PATCH(request: Request, { params }: Ctx) {
     .getAll("keepImages")
     .map(String)
     .filter((n) => existing.images.includes(n));
-  const { files, error: fileError } = getImageFiles(form, "images");
-  if (fileError) return fail(fileError);
-  if (keep.length + files.length === 0) return fail("Keep or add at least one photo.");
-  if (keep.length + files.length > MAX_IMAGES) return fail(`You can have up to ${MAX_IMAGES} photos.`);
+  const added = uploadNames(form, "newImages");
+  if (keep.length + added.length === 0) return fail("Keep or add at least one photo.");
+  if (keep.length + added.length > MAX_IMAGES) return fail(`You can have up to ${MAX_IMAGES} photos.`);
 
-  let added: string[];
-  try {
-    added = await saveImages(files);
-  } catch (e) {
-    if (e instanceof UploadError) return fail(e.message);
-    throw e;
-  }
-
-  await updateDb((d) => {
+  const saved = await updateDb((d) => {
     const p = d.projects.find((x) => x.id === id);
-    if (p) Object.assign(p, fields, { images: [...keep, ...added], status: "pending", updatedAt: now() });
+    if (!p || !claimUploads(d, g.user.id, added)) return false;
+    Object.assign(p, fields, { images: [...keep, ...added], status: "pending", updatedAt: now() });
+    return true;
   });
+  if (!saved) return fail(BAD_UPLOAD);
   await deleteImages(existing.images.filter((n) => !keep.includes(n)));
   return ok({ id });
 }

@@ -36,8 +36,8 @@ export function clientIp(request: Request): string {
 }
 
 /** Applies a per-IP limit. Returns a 429 response when exceeded, otherwise null. */
-export function limitByIp(request: Request, name: string, limit: number, windowMs: number) {
-  const r = rateLimit(`${name}:ip:${clientIp(request)}`, limit, windowMs);
+export async function limitByIp(request: Request, name: string, limit: number, windowMs: number) {
+  const r = await rateLimit(`${name}:ip:${clientIp(request)}`, limit, windowMs);
   return r.ok ? null : tooMany(r.retryAfter);
 }
 
@@ -47,8 +47,8 @@ export function bodyTooLarge(request: Request, maxBytes: number) {
   return size > maxBytes ? fail("That upload is too large.", 413) : null;
 }
 
-/** Biggest form we accept: 10 photos × 5 MB plus the text fields. */
-export const MAX_FORM_BYTES = 55 * 1024 * 1024;
+/** Listing / project / profile forms carry text and photo names only (photos upload separately). */
+export const MAX_FORM_BYTES = 256 * 1024;
 /** JSON forms (sign-in, enquiries…) are tiny. */
 export const MAX_JSON_BYTES = 32 * 1024;
 
@@ -112,7 +112,7 @@ export async function uploadGuard(request: Request, roles?: Role[]): Promise<Gua
   if (g.error) return g;
   const big = bodyTooLarge(request, MAX_FORM_BYTES);
   if (big) return { error: big };
-  const r = rateLimit(`upload:user:${g.user.id}`, 60, 60 * 60_000);
+  const r = await rateLimit(`upload:user:${g.user.id}`, 60, 60 * 60_000);
   if (!r.ok) return { error: tooMany(r.retryAfter) };
   return g;
 }

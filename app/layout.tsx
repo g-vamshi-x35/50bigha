@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import RevealObserver from "@/components/RevealObserver";
 import { getCurrentUser } from "@/lib/auth";
+import { SITE_URL } from "@/lib/site";
 
 // Headings: Playfair Display (variable font, weights 400–900).
 const playfair = Playfair_Display({
@@ -25,6 +26,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "50 Bigha | Land, Homes, Rentals & Builders in Raipur",
     template: "%s | 50 Bigha",

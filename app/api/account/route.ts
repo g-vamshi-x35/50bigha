@@ -7,7 +7,7 @@ import { updateDb } from "@/lib/db";
 export async function PATCH(request: Request) {
   const g = await guard(request);
   if (g.error) return g.error;
-  const r = rateLimit(`account:user:${g.user.id}`, 10, 15 * 60_000);
+  const r = await rateLimit(`account:user:${g.user.id}`, 10, 15 * 60_000);
   if (!r.ok) return tooMany(r.retryAfter);
   const body = await readJson(request);
   if (!body) return fail("Invalid request.");

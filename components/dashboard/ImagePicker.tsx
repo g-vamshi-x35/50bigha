@@ -3,15 +3,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { uploadUrl } from "@/lib/constants";
+import { sendForm } from "@/lib/client";
 
 const MAX = 10;
-const MAX_MB = 5;
+/** Originals can be big phone photos; they are shrunk in the browser before upload. */
+const MAX_MB = 25;
+/** Longest side after shrinking, and the size above which photos are re-encoded. */
+const MAX_SIDE = 2000;
+const SHRINK_ABOVE = 1.5 * 1024 * 1024;
+const UPLOAD_LIMIT = 4 * 1024 * 1024;
 
 /** State for <ImagePicker>: existing photos to keep, plus newly chosen files. */
 export function useImagePicker(existing: string[] = []) {
   const [keep, setKeep] = useState<string[]>(existing);
   const [files, setFiles] = useState<File[]>([]);
-  return { keep, setKeep, files, setFiles };
+  // Photos already uploaded in an earlier attempt (e.g. the form had an error) aren't sent twice.
+  const [uploaded] = useState(() => new Map<File, string>());
+  return { keep, setKeep, files, setFiles, uploaded };
 }
 
 /** Keep/remove existing photos and add new ones, with previews. */
@@ -87,7 +95,7 @@ export default function ImagePicker({
         data-testid="image-input"
       />
       <p className="mt-2 text-xs text-muted">
-        {total} / {max} · JPG, PNG or WebP, up to {MAX_MB} MB each
+        {total} / {max} · JPG, PNG or WebP · large photos are resized automatically
       </p>
       {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
     </div>
@@ -116,8 +124,62 @@ function Thumb({ src, cover, onRemove }: { src: string; cover: boolean; onRemove
   );
 }
 
-/** Adds the picker's state to a FormData under `images` / `keepImages`. */
-export function appendImages(fd: FormData, picker: ReturnType<typeof useImagePicker>, field = "images") {
+/**
+ * Makes a photo small enough to upload: at most 2000 px on the longest side, re-saved as JPEG.
+ * Small photos are sent as they are.
+ */
+async function shrink(file: File): Promise<Blob> {
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    return file; // the server will say if it isn't a real image
+  }
+  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  if (scale === 1 && file.size <= SHRINK_ABOVE) {
+    bitmap.close();
+    return file;
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#fff"; // transparent PNG areas become white, not black
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  for (const quality of [0.85, 0.75, 0.6]) {
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", quality));
+    if (blob && blob.size <= UPLOAD_LIMIT) return blob;
+  }
+  return file;
+}
+
+/**
+ * Uploads the picker's new photos one by one (each request stays small), then adds
+ * `keepImages` and `newImages` (stored names) to the form. Returns an error message, if any.
+ */
+export async function uploadPickedImages(
+  fd: FormData,
+  picker: ReturnType<typeof useImagePicker>,
+  { field = "newImages", onProgress }: { field?: string; onProgress?: (done: number, total: number) => void } = {}
+): Promise<string | null> {
   picker.keep.forEach((k) => fd.append("keepImages", k));
-  picker.files.forEach((f) => fd.append(field, f));
+  for (let i = 0; i < picker.files.length; i++) {
+    onProgress?.(i, picker.files.length);
+    const file = picker.files[i];
+    const done = picker.uploaded.get(file);
+    if (done) {
+      fd.append(field, done);
+      continue;
+    }
+    const body = new FormData();
+    body.append("file", await shrink(file), file.name);
+    const res = await sendForm<{ name: string }>("/api/uploads", body);
+    if (res.error) return `"${file.name}": ${res.error}`;
+    picker.uploaded.set(file, res.name!);
+    fd.append(field, res.name!);
+  }
+  onProgress?.(picker.files.length, picker.files.length);
+  return null;
 }

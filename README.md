@@ -47,15 +47,38 @@ New and edited listings/projects stay hidden ("Waiting for review") until the ad
 
 ## Where data is stored
 
-Everything is saved on the server's disk in `.data/` (git-ignored):
+| | Your computer (`npm run dev`) | Vercel |
+|---|---|---|
+| Accounts, listings, profiles, projects, enquiries, saved properties | `.data/db.json` | Neon Postgres (`app_state` table) |
+| Uploaded photos (JPG, PNG, WebP) | `.data/uploads/` | Vercel Blob (private store) |
+| Rate-limit counters | memory | Postgres (`rate_hits` table) |
 
-- `.data/db.json` — accounts, listings, builder profiles, projects, enquiries, saved properties
-- `.data/uploads/` — uploaded photos (JPG, PNG, WebP; max 5 MB each)
+`.data/` is git-ignored. The site picks the storage automatically from which keys are set
+(`lib/db.ts`, `lib/uploads.ts`, `lib/rate-limit.ts`).
 
-This keeps the site simple to run on one server or VPS (`npm run build && npm start`).
-Back up the `.data/` folder. Serverless hosts such as Vercel don't keep files on disk between
-requests, so to deploy there, move `lib/db.ts` and `lib/uploads.ts` to a hosted database and
-file storage first.
+## Deploy to Vercel
+
+The site runs on Vercel with two storage add-ons. Locally it needs neither: without their keys it
+keeps everything in `.data/`.
+
+| Needed on Vercel | Why | Set up |
+|---|---|---|
+| **Neon Postgres** | Vercel's disk is read-only and temporary, so accounts, listings and enquiries live in Postgres (`DATABASE_URL`). Tables are created automatically on first use. | Project → **Storage** → Create → **Neon**, region **Singapore**, connect to Production + Preview |
+| **Vercel Blob** (private) | Photo storage (`BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN`). Photos are served through `/api/uploads/…`. | Project → **Storage** → Create → **Blob**, access **Private**, connect |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin login (12+ character password) | Project → Settings → **Environment Variables** |
+
+Then redeploy. `vercel.json` runs the server in Singapore (`sin1`), next to the database.
+
+How it fits Vercel's limits:
+- **Photos upload one at a time**, shrunk in the browser to at most 2000 px, so each request stays
+  under Vercel's 4.5 MB body limit. The server still checks each file's real image type.
+  A form attaches only photos uploaded by the same account, and unused uploads are deleted after 24 hours.
+- **Data** is one JSON document in a Postgres row, locked during each write, so several server
+  copies never overwrite each other's changes. It suits a site with thousands of listings; beyond
+  that, move to separate tables.
+- **Rate limits** are counted in Postgres (`rate_hits`), so they apply across all server copies.
+
+`/robots.txt` and `/sitemap.xml` use the production domain automatically (override with `SITE_URL`).
 
 ## Security
 
@@ -68,15 +91,14 @@ file storage first.
 | XSS | React escapes all output; a per-request nonce CSP (`proxy.ts`) blocks any injected script or inline handler. User text is cleaned of control/invisible characters. Website links must be `http(s)://`. |
 | CSRF / CORS | API writes must come from this site (`Origin` and `Sec-Fetch-Site` checked). No `Access-Control-Allow-Origin` is ever sent. |
 | Rate limits | Sign-in: 8 failures per account and 20 per IP per 15 min; sign-up 10/hour/IP; enquiries 10 and newsletter 5 per 10 min/IP; uploads 60/hour/account; account changes 10/15 min. |
-| Uploads | Real image type checked from the file bytes (JPG/PNG/WebP), 5 MB each, 10 per listing, 55 MB per request; random file names; served with `nosniff` and a sandbox CSP. |
+| Uploads | One photo per request (4 MB max after in-browser resizing), real image type checked from the file bytes (JPG/PNG/WebP), 10 per listing; random file names; only your own uploads can be attached; served with `nosniff` and a sandbox CSP. |
 | Headers | CSP, HSTS (production), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP/CORP; `X-Powered-By` removed; API responses `no-store`. |
 | Data | `.data/` (database + photos) is outside `public/`, git-ignored, and created with owner-only permissions (700 / 600). |
 | Debug | No source maps in production; errors return short messages without stack traces. |
 
 **When you deploy:** run behind HTTPS, and behind a host or proxy that sets `X-Forwarded-For`
-(Vercel, Nginx, Cloudflare), so per-IP limits see the real visitor. The rate-limit counters live in
-memory, so they reset on restart and aren't shared between servers. If you run several servers,
-move them to a shared store such as Redis.
+(Vercel, Nginx, Cloudflare), so per-IP limits see the real visitor. With Postgres connected, rate-limit
+counters are shared by every server; locally they live in memory.
 
 ## Design system
 

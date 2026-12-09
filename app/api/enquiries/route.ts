@@ -8,7 +8,7 @@ import { newId, now, updateDb } from "@/lib/db";
  */
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return fail("Request blocked.", 403);
-  const limited = limitByIp(request, "enquiry", 10, 10 * 60_000);
+  const limited = await limitByIp(request, "enquiry", 10, 10 * 60_000);
   if (limited) return limited;
   const body = await readJson(request);
   if (!body) return fail("Invalid request.");

@@ -1,7 +1,7 @@
 import { fail, ok, uploadGuard } from "@/lib/api";
 import { newId, now, readDb, updateDb } from "@/lib/db";
 import { parseProjectForm } from "@/lib/project";
-import { getImageFiles, MAX_IMAGES, saveImages, UploadError } from "@/lib/uploads";
+import { BAD_UPLOAD, claimUploads, MAX_IMAGES, uploadNames } from "@/lib/uploads";
 
 /** Builder adds a past or current project. It waits for admin approval before going public. */
 export async function POST(request: Request) {
@@ -18,21 +18,13 @@ export async function POST(request: Request) {
   const { fields, error } = parseProjectForm(form);
   if (error || !fields) return fail(error ?? "Invalid project.");
 
-  const { files, error: fileError } = getImageFiles(form, "images");
-  if (fileError) return fail(fileError);
-  if (files.length === 0) return fail("Add at least one photo of the project.");
-  if (files.length > MAX_IMAGES) return fail(`You can add up to ${MAX_IMAGES} photos.`);
-
-  let images: string[];
-  try {
-    images = await saveImages(files);
-  } catch (e) {
-    if (e instanceof UploadError) return fail(e.message);
-    throw e;
-  }
+  const images = uploadNames(form, "newImages");
+  if (images.length === 0) return fail("Add at least one photo of the project.");
+  if (images.length > MAX_IMAGES) return fail(`You can add up to ${MAX_IMAGES} photos.`);
 
   const id = newId();
-  await updateDb((d) => {
+  const saved = await updateDb((d) => {
+    if (!claimUploads(d, g.user.id, images)) return false;
     d.projects.push({
       ...fields,
       id,
@@ -42,6 +34,8 @@ export async function POST(request: Request) {
       createdAt: now(),
       updatedAt: now(),
     });
+    return true;
   });
+  if (!saved) return fail(BAD_UPLOAD);
   return ok({ id }, 201);
 }

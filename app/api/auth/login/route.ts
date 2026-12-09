@@ -8,7 +8,7 @@ const WINDOW = 15 * 60_000;
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return fail("Request blocked.", 403);
   // Overall cap per IP, plus a tighter cap on *failed* attempts per IP and per email.
-  const flood = limitByIp(request, "login", 60, WINDOW);
+  const flood = await limitByIp(request, "login", 60, WINDOW);
   if (flood) return flood;
   const body = await readJson(request);
   if (!body) return fail("Invalid request.");
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   const ipKey = `login-fail:ip:${clientIp(request)}`;
   const emailKey = `login-fail:email:${email}`;
   for (const [key, limit] of [[ipKey, 20], [emailKey, 8]] as const) {
-    const l = isLimited(key, limit, WINDOW);
+    const l = await isLimited(key, limit, WINDOW);
     if (l.limited) return tooMany(l.retryAfter);
   }
 
@@ -31,12 +31,11 @@ export async function POST(request: Request) {
   // Always run the slow password check, so the response time doesn't reveal whether the email exists.
   const valid = verifyPassword(password, user?.passwordHash ?? DUMMY_HASH) && !!user;
   if (!user || !valid) {
-    recordHit(ipKey);
-    recordHit(emailKey);
+    await Promise.all([recordHit(ipKey), recordHit(emailKey)]);
     return fail("Email or password is incorrect.", 401);
   }
 
-  resetLimit(emailKey);
+  await resetLimit(emailKey);
   if (needsRehash(user.passwordHash)) {
     await updateDb((d) => {
       const u = d.users.find((x) => x.id === user.id);

@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import ImagePicker, { appendImages, useImagePicker } from "./ImagePicker";
+import ImagePicker, { uploadPickedImages, useImagePicker } from "./ImagePicker";
 import { sendForm } from "@/lib/client";
 import { BUILT_CATEGORIES, CATEGORY_GROUPS, FACINGS, formatPrice, OWNERSHIP_TYPES } from "@/lib/constants";
 import type { ListingPurpose, Property, PropertyCategory } from "@/types";
@@ -17,6 +17,7 @@ export default function ListingForm({ initial, propertyId }: { initial: Initial;
   const [category, setCategory] = useState<PropertyCategory>(initial.category ?? "House");
   const [price, setPrice] = useState(initial.price ? String(initial.price) : "");
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
 
   const built = BUILT_CATEGORIES.includes(category);
@@ -30,8 +31,15 @@ export default function ListingForm({ initial, propertyId }: { initial: Initial;
       return;
     }
     const fd = new FormData(e.currentTarget);
-    appendImages(fd, picker);
     setBusy(true);
+    const uploadError = await uploadPickedImages(fd, picker, {
+      onProgress: (done, total) => setProgress(total && done < total ? `Uploading photo ${done + 1} of ${total}…` : ""),
+    });
+    if (uploadError) {
+      setError(uploadError);
+      setBusy(false);
+      return;
+    }
     const res = propertyId
       ? await sendForm(`/api/properties/${propertyId}`, fd, "PATCH")
       : await sendForm("/api/properties", fd);
@@ -244,7 +252,7 @@ export default function ListingForm({ initial, propertyId }: { initial: Initial;
 
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={busy} className="btn btn-primary">
-          {busy ? "Saving…" : propertyId ? "Save & send for review" : "Submit for review"}
+          {busy ? progress || "Saving…" : propertyId ? "Save & send for review" : "Submit for review"}
         </button>
         <p className="text-sm text-muted">Our team checks every listing before it goes live.</p>
       </div>

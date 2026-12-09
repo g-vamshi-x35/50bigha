@@ -2,7 +2,7 @@ import { fail, ok, uploadGuard } from "@/lib/api";
 import { LISTER_ROLES } from "@/lib/constants";
 import { newId, now, updateDb } from "@/lib/db";
 import { parseListingForm } from "@/lib/listing";
-import { getImageFiles, MAX_IMAGES, saveImages, UploadError } from "@/lib/uploads";
+import { BAD_UPLOAD, claimUploads, MAX_IMAGES, uploadNames } from "@/lib/uploads";
 
 /** Owner / seller adds a new listing. It waits for admin approval before going public. */
 export async function POST(request: Request) {
@@ -15,21 +15,13 @@ export async function POST(request: Request) {
   const { fields, error } = parseListingForm(form);
   if (error || !fields) return fail(error ?? "Invalid listing.");
 
-  const { files, error: fileError } = getImageFiles(form, "images");
-  if (fileError) return fail(fileError);
-  if (files.length === 0) return fail("Add at least one photo of the property.");
-  if (files.length > MAX_IMAGES) return fail(`You can add up to ${MAX_IMAGES} photos.`);
-
-  let images: string[];
-  try {
-    images = await saveImages(files);
-  } catch (e) {
-    if (e instanceof UploadError) return fail(e.message);
-    throw e;
-  }
+  const images = uploadNames(form, "newImages");
+  if (images.length === 0) return fail("Add at least one photo of the property.");
+  if (images.length > MAX_IMAGES) return fail(`You can add up to ${MAX_IMAGES} photos.`);
 
   const id = newId();
-  await updateDb((db) => {
+  const saved = await updateDb((db) => {
+    if (!claimUploads(db, g.user.id, images)) return false;
     db.properties.push({
       ...fields,
       id,
@@ -40,6 +32,8 @@ export async function POST(request: Request) {
       createdAt: now(),
       updatedAt: now(),
     });
+    return true;
   });
+  if (!saved) return fail(BAD_UPLOAD);
   return ok({ id }, 201);
 }
