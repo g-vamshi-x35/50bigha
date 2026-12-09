@@ -2,14 +2,16 @@ import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
-import { Pool } from "pg";
+import { Pool, type PoolConfig } from "pg";
+import { SCHEMA_SQL } from "@/lib/schema-sql";
+import { SUPABASE_ROOT_CA } from "@/lib/certs/supabase-ca";
 import { attachDatabasePool } from "@vercel/functions";
 import type { Database } from "@/types";
 
 /**
  * The site's data is one JSON document with every table in it.
  *
- * - **Production (Vercel):** stored in Postgres (Neon from the Vercel Marketplace sets `DATABASE_URL`).
+ * - **Production (Vercel):** stored in Postgres: Supabase (or Neon), via `DATABASE_URL`.
  *   Writes lock the row, so several servers can't overwrite each other's changes.
  * - **Your computer:** with no `DATABASE_URL`, it lives in `.data/db.json` (git-ignored), so
  *   `npm run dev` works with no setup.
@@ -33,46 +35,61 @@ const withDefaults = (data: Partial<Database> | null | undefined): Database => (
 
 // ---------- Postgres ----------
 
-const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+const rawUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 let pool: Pool | null = null;
 let ready: Promise<void> | null = null;
 
+/**
+ * Encrypted connections that check the server's certificate.
+ * Supabase signs its certificates with its own root CA, which isn't in Node's
+ * trusted list, so it ships with the app (`lib/certs/supabase-ca.ts`). Other hosts such as Neon use
+ * public certificates. `DATABASE_CA_CERT` can supply a different CA if ever needed.
+ */
+function poolConfig(url: string): PoolConfig {
+  const u = new URL(url);
+  const isLocal = ["localhost", "127.0.0.1", "::1"].includes(u.hostname);
+  const isSupabase = /(^|\.)supabase\.(co|com)$/.test(u.hostname);
+  const customCa = process.env.DATABASE_CA_CERT?.replace(/\\n/g, "\n");
+  if (isLocal && !customCa) return { connectionString: url };
+  // Our ssl settings replace whatever sslmode the URL asks for.
+  for (const k of ["sslmode", "sslrootcert", "sslcert", "sslkey", "uselibpqcompat"]) u.searchParams.delete(k);
+  const ca = customCa || (isSupabase ? SUPABASE_ROOT_CA : undefined);
+  return { connectionString: u.toString(), ssl: { rejectUnauthorized: true, ...(ca ? { ca } : {}) } };
+}
+
 /** The shared Postgres pool, or null when running on local files. */
 export function sqlPool(): Pool | null {
-  if (!connectionString) return null;
+  if (!rawUrl) return null;
   if (!pool) {
-    pool = new Pool({ connectionString, max: 5, idleTimeoutMillis: 10_000 });
+    pool = new Pool({ ...poolConfig(rawUrl), max: 5, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 10_000 });
+    pool.on("error", (err) => console.error("50 Bigha: idle database connection failed:", err.message));
     // Closes idle connections before a Vercel instance is suspended.
     attachDatabasePool(pool);
   }
   return pool;
 }
 
-/** Creates the tables on first use. An advisory lock stops two servers doing it at once. */
+/**
+ * Creates the tables on first use. Everything runs in one transaction with a
+ * transaction-scoped lock, so it also works through Supabase's connection pooler.
+ */
 export function ensureSchema(): Promise<void> {
   const p = sqlPool();
   if (!p) return Promise.resolve();
   ready ??= (async () => {
     const client = await p.connect();
     try {
-      await client.query("SELECT pg_advisory_lock(50501994)");
-      await client.query(`
-        CREATE TABLE IF NOT EXISTS app_state (
-          id integer PRIMARY KEY,
-          data jsonb NOT NULL,
-          updated_at timestamptz NOT NULL DEFAULT now()
-        );
-        CREATE TABLE IF NOT EXISTS rate_hits (
-          key text NOT NULL,
-          at timestamptz NOT NULL DEFAULT now()
-        );
-        CREATE INDEX IF NOT EXISTS rate_hits_key_at ON rate_hits (key, at);
-      `);
+      await client.query("BEGIN");
+      await client.query("SELECT pg_advisory_xact_lock(50501994)");
+      await client.query(SCHEMA_SQL);
       await client.query("INSERT INTO app_state (id, data) VALUES (1, $1) ON CONFLICT (id) DO NOTHING", [
         JSON.stringify(emptyDb()),
       ]);
+      await client.query("COMMIT");
+    } catch (err) {
+      await client.query("ROLLBACK").catch(() => undefined);
+      throw err;
     } finally {
-      await client.query("SELECT pg_advisory_unlock(50501994)").catch(() => undefined);
       client.release();
     }
   })().catch((err) => {
@@ -88,7 +105,7 @@ export function ensureSchema(): Promise<void> {
 function assertLocalAllowed() {
   if (process.env.VERCEL) {
     throw new Error(
-      "No database connected. In Vercel, open the project → Storage → add a Neon Postgres database, then redeploy."
+      "No database connected. In Vercel → Settings → Environment Variables, add DATABASE_URL (your Supabase connection string), then redeploy."
     );
   }
 }

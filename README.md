@@ -49,7 +49,7 @@ New and edited listings/projects stay hidden ("Waiting for review") until the ad
 
 | | Your computer (`npm run dev`) | Vercel |
 |---|---|---|
-| Accounts, listings, profiles, projects, enquiries, saved properties | `.data/db.json` | Neon Postgres (`app_state` table) |
+| Accounts, listings, profiles, projects, enquiries, saved properties | `.data/db.json` | Supabase Postgres (`app_state` table) |
 | Uploaded photos (JPG, PNG, WebP) | `.data/uploads/` | Vercel Blob (private store) |
 | Rate-limit counters | memory | Postgres (`rate_hits` table) |
 
@@ -63,11 +63,22 @@ keeps everything in `.data/`.
 
 | Needed on Vercel | Why | Set up |
 |---|---|---|
-| **Neon Postgres** | Vercel's disk is read-only and temporary, so accounts, listings and enquiries live in Postgres (`DATABASE_URL`). Tables are created automatically on first use. | Project → **Storage** → Create → **Neon**, region **Singapore**, connect to Production + Preview |
+| **Supabase Postgres** | Vercel's disk is read-only and temporary, so accounts, listings and enquiries live in Postgres (`DATABASE_URL`). | Supabase → **Connect** → **Transaction pooler** (port 6543) → copy the URI, put in your database password → Vercel env var `DATABASE_URL` |
 | **Vercel Blob** (private) | Photo storage (`BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN`). Photos are served through `/api/uploads/…`. | Project → **Storage** → Create → **Blob**, access **Private**, connect |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin login (12+ character password) | Project → Settings → **Environment Variables** |
 
-Then redeploy. `vercel.json` runs the server in Singapore (`sin1`), next to the database.
+Then redeploy. `vercel.json` runs the server in Singapore (`sin1`).
+
+Supabase details:
+- **Tables** are created automatically on first use, or by running
+  `supabase/migrations/20261209000000_app_tables.sql` in Supabase → **SQL Editor**.
+- **Locked to the server:** Row Level Security is on with no policies and the `anon` /
+  `authenticated` roles have no access, so Supabase's public API (and its anon key) can't read
+  any of it. The site doesn't use the anon key or service-role key at all.
+- **Encrypted and verified:** the connection checks Supabase's certificate against its root CA
+  (`lib/certs/supabase-ca.ts`), so no one can impersonate the database. Use the
+  **transaction pooler** URL (port 6543); it suits Vercel's many short-lived servers.
+- Any other Postgres (e.g. Neon) also works with just `DATABASE_URL`.
 
 How it fits Vercel's limits:
 - **Photos upload one at a time**, shrunk in the browser to at most 2000 px, so each request stays
